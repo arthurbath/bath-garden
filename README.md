@@ -19,4 +19,11 @@ Image assets are optimized automatically during `npm run build` via `vite-plugin
 
 ## Hosting
 
-This project is static and can be hosted on GitHub Pages. The `public/CNAME` file sets the custom domain to `bath.garden` when the built site is published through Pages.
+Cloudflare Workers Static Assets serves `dist` at `https://bath.garden/` through the `bath-garden-landing` Worker. Cloudflare manages the `bath.garden/*` route and the permanent redirect from `www.bath.garden`.
+
+To deploy from a checkout with Wrangler authenticated, run:
+
+```sh
+npm run build
+npx --yes wrangler@4.169.1 deploy
+```
