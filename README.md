@@ -21,6 +21,8 @@ Image assets are optimized automatically during `npm run build` via `vite-plugin
 
 Cloudflare Workers Static Assets serves `dist` at `https://bath.garden/` through the `bath-garden-landing` Worker. Cloudflare manages the `bath.garden/*` route and the permanent redirect from `www.bath.garden`.
 
+Pushes to `main` build and deploy the site through GitHub Actions.
+
 To deploy from a checkout with Wrangler authenticated, run:
 
 ```sh
