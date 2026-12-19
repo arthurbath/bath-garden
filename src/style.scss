@@ -396,13 +396,15 @@ $mobile-figure-height: $mobile-body-bottom + ($head-offset-bottom + $head-height
 	&[data-face='up'] {
 		--head-paper-brightness: 0.933;
 		background-image: url('images/up.png');
+		// Trim the neck tab after accounting for the sprite's transparent padding.
+		clip-path: inset(0 0 calc(13 * var(--art-unit)));
 		margin-bottom: calc(-13 * var(--art-unit));
-		margin-left: calc(8 * var(--art-unit));
+		margin-left: calc(6 * var(--art-unit));
 	}
 
 	&[data-face='right'] {
 		background-image: url('images/right.png');
-		margin-left: calc(5 * var(--art-unit));
+		margin-left: calc(3 * var(--art-unit));
 	}
 
 	&[data-face='down'] {
