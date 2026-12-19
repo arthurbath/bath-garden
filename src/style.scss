@@ -289,10 +289,6 @@ $sky-background-size: list.length($sky-shades) * 100%;
 			background-image: url('images/static.gif');
 		}
 
-		&[data-channel='maybe'] {
-			background-image: url('images/maybe.gif');
-		}
-
 		&[data-channel='eye'] {
 			background-image: url('images/eye.gif');
 		}
@@ -489,28 +485,5 @@ $rubble-bit-coord-rows: ((5, 7)),
 		&--appeared {
 			opacity: 1;
 		}
-	}
-}
-
-/* Dog */
-.dog {
-	position: absolute;
-	bottom: -15px;
-	left: -200px; // Always furthest left to prevent peek during window resize
-	z-index: 7;
-	width: 100px;
-	transition: left 7s linear;
-
-	@media (prefers-reduced-motion: reduce) {
-		transition: none;
-	}
-
-	@include media-md {
-		bottom: -30px;
-		width: 200px;
-	}
-
-	&--walked {
-		left: 100%;
 	}
 }

@@ -7,7 +7,7 @@ import { animateTesseract } from './tesseract'
 const rubbleSymbols = ['📞', '📱', '', '', '✉', '🔿', '✎', '✒', '📎', '', '', '', '➦', '👤', '👥', '', '', '', '', '', '', '➢', '🎯', '', '', '♥', '♡', '★', '☆', '👍', '👎', '', '', '❞', '⌂', '', '🔍', '🔦', '', '🔔', '🔗', '⚑', '⚙', '⚒', '🏆', '', '📷', '📣', '☽', '🎨', '🍂', '♪', '♫', '💥', '🎓', '📕', '📰', '👜', '✈', '', '', '🕔', '🎤', '📅', '⚡', '⛈', '💧', '💿', '💼', '💨', '⏳', '🛇', '🎔', '', '🔑', '🔋', '📾', '', '📽', '☕', '🚀', '', '🛆', '🛈', '🌎', '⌨', '', '', '', '', '', '', '🔅', '🔆', '◑', '', '💻', '∞', '💡', '💳', '📸', '✇', '📋', '', '📦', '🎫', '📶', '💦', '◴', '📊', '🔾', '🔒', '🔓', '⊟', '⊞', '❎', '⊖', '⊕', '✖', '⌫', '', '', '⚠', '🔄', '⟳', '⟲', '🔀', '🔙', '↳', '', '🔁', '', '↰', '⇆', '', '', '⚏', '☰', '📄', '', '', '', '', '🌄', '🎬', '🎵', '📁', '', '', '📤', '📥', '💾', '', '☁', '', '📑', '📖', '▶', '‖', '●', '■', '⏩', '⏪', '', '', '🔊', '🔇', '🕨', '🕩', '🕪', '🕬', '', '', '', '', '', '', '', '']
 
 type Face = 'center' | 'up' | 'right' | 'down' | 'left' | 'ahh'
-type Channel = 'static' | 'maybe' | 'eye'
+type Channel = 'static' | 'eye'
 
 const root = document.documentElement
 const tiltAngle = Math.random() * 40 + 50
@@ -45,7 +45,6 @@ document.addEventListener('DOMContentLoaded', () => {
 	const tvScreen = requireElement<HTMLElement>('.tv__screen')
 	const landscape = requireElement<HTMLElement>('.landscape')
 	const rubble = requireElement<HTMLElement>('.rubble')
-	const dog = requireElement<HTMLImageElement>('.dog')
 	const tesseract = requireElement<HTMLCanvasElement>('.tesseract')
 
 	const headChange = (event: MouseEvent) => {
@@ -88,23 +87,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
 	draggableHead.on('pointerDown', () => {
 		setFace(artHead, 'ahh')
-		setChannel(tvScreen, 'maybe')
 	})
 
-	draggableHead.on('pointerUp', () => {
+	draggableHead.on('staticClick', () => {
 		setFace(artHead, 'center')
-		setChannel(tvScreen, 'static')
 	})
 
 	draggableHead.on('dragStart', () => {
 		document.removeEventListener('mousemove', headChange)
 		setFace(artHead, 'ahh')
+		setChannel(tvScreen, 'eye')
 	})
 
 	draggableHead.on('dragEnd', async () => {
 		draggableHead.disable()
-		setFace(artHead, 'ahh')
-		setChannel(tvScreen, 'eye')
 
 		const tvBottom = parseFloat(window.getComputedStyle(tv).bottom)
 		const dropZone = tvBottom * 0.8
@@ -131,7 +127,6 @@ document.addEventListener('DOMContentLoaded', () => {
 		})
 
 		artHead.classList.add('art-head--faded')
-		dog.classList.add('dog--walked')
 		await Promise.all([waitForAnimations(artHead), waitForAnimations(rubble, true)])
 
 		artHead.remove()
