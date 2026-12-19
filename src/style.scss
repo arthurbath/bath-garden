@@ -450,15 +450,15 @@ $rubble-bit-coord-rows: ((5, 7)),
 	position: absolute;
 	z-index: 6;
 	display: grid;
-	grid-template-columns: repeat(10, 5.5px);
-	grid-template-rows: repeat(5, 7.7px);
+	grid-template-columns: repeat(10, 6.5px);
+	grid-template-rows: repeat(5, 9.1px);
 	color: #fff;
 	filter: drop-shadow(0 0 var(--rubble-shadow-blur) rgb(0 0 0 / 0.3));
 
 	@include media-md {
 		--rubble-shadow-blur: 10px;
-		grid-template-columns: repeat(10, 11px);
-		grid-template-rows: repeat(5, 15.4px);
+		grid-template-columns: repeat(10, 13px);
+		grid-template-rows: repeat(5, 18.2px);
 	}
 
 	&__bit {
