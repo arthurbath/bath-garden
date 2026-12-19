@@ -395,11 +395,11 @@ $mobile-figure-height: $mobile-head-bottom + $mobile-head-height;
 
 	&[data-face='up'] {
 		background-image: url('images/up.png');
-		margin-bottom: calc(-5 * var(--figure-unit));
+		margin-bottom: calc(-6.5 * var(--figure-unit));
 		margin-left: calc(4 * var(--figure-unit));
 
 		@include media-full-size-scene {
-			margin-bottom: -10px;
+			margin-bottom: -13px;
 			margin-left: 8px;
 		}
 	}
