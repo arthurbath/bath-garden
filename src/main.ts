@@ -2,10 +2,11 @@ import './style.scss'
 
 import Draggabilly from 'draggabilly'
 import {
-	AlarmClock, BatteryCharging, BookOpen, Camera, CloudLightning, Coffee,
-	Compass, createElement, Disc3, Feather, FlaskConical, Gamepad2, Globe,
-	Heart, Hourglass, KeyRound, Leaf, Lightbulb, Mail, Megaphone, Moon,
-	Music, Paperclip, Phone, Rocket, Scissors, Settings, Star, Umbrella, Wrench, Zap,
+	AlarmClock, BatteryCharging, BookOpen, Camera, CarFront, CircleDollarSign,
+	CloudLightning, Coffee, Compass, createElement, Disc3, Feather, FlaskConical,
+	Gamepad2, Globe, Heart, Hourglass, type IconNode, KeyRound, Leaf, Lightbulb,
+	Mail, Megaphone, Moon, Music, NotebookText, Paperclip, Phone, Rocket, Scissors,
+	Settings, ShelvingUnit, Shield, Shirt, SquareCheckBig, Star, Tally5, Umbrella, Wrench, Zap,
 } from 'lucide'
 
 import { animateLandscape } from './landscape'
@@ -17,9 +18,25 @@ declare module 'draggabilly' {
 	}
 }
 
+// BathOS's Snake module uses a custom drawing with the same Lucide viewBox.
+const snakeIcon: IconNode = [
+	['path', { d: 'M12 17 C8 17 4 14 3 10' }],
+	['path', { d: 'M12 17 L12 20' }],
+	['path', { d: 'M12 20 L10 21.5' }],
+	['path', { d: 'M12 20 L14 21.5' }],
+	['path', { d: 'M12 3 C19 3 22 6 21 10' }],
+	['path', { d: 'M16 8.5 L16 10' }],
+	['path', { d: 'M21 10 C20 14 16 17 12 17' }],
+	['path', { d: 'M3 10 C1.5 6 5 3 12 3' }],
+	['path', { d: 'M8 8.5 L8 10' }],
+]
+
 const rubbleIcons = [
+	// BathOS module icons, in the same order as its launcher registry.
+	CircleDollarSign, Tally5, ShelvingUnit, CarFront, Heart,
+	NotebookText, snakeIcon, SquareCheckBig, Shirt, Shield,
 	AlarmClock, BatteryCharging, BookOpen, Camera, CloudLightning, Coffee,
-	Compass, Disc3, Feather, FlaskConical, Gamepad2, Globe, Heart, Hourglass,
+	Compass, Disc3, Feather, FlaskConical, Gamepad2, Globe, Hourglass,
 	KeyRound, Leaf, Lightbulb, Mail, Megaphone, Moon, Music, Paperclip,
 	Phone, Rocket, Scissors, Settings, Star, Umbrella, Wrench, Zap,
 ]
