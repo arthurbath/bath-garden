@@ -2,7 +2,9 @@ import { createStarSky } from './star-sky'
 
 const colorProperties = ['--sky-top', '--sky-middle', '--sky-horizon', '--grass-near', '--grass-far', '--sun-color']
 const midnight = ['030408', '05070c', '090d17', '090d08', '131a11', '1c263c']
+const civilDawn = 5.15
 const daybreak = 5.7
+const sunset = 20.45
 const cycleDuration = 60_000
 
 // Princeton's mid-July sunset is around 8:27 PM, with full darkness just after 10:25 PM.
@@ -10,13 +12,13 @@ const lighting: [hour: number, colors: string[], horizonGlow: number, darkness: 
 	[0, midnight, 0, 1],
 	[3.72, midnight, 0, 1],
 	[4.48, ['0b1227', '222c49', '584964', '11190e', '333b2a', 'bb8b7d'], 0.24, 0.53],
-	[5.15, ['1b2b4d', '645879', 'bc7d79', '222b18', '56573a', 'e6a78d'], 0.45, 0],
+	[civilDawn, ['1b2b4d', '645879', 'bc7d79', '222b18', '56573a', 'e6a78d'], 0.45, 0],
 	[daybreak, ['375987', '8b86ae', 'f9ba91', '303b21', '77754d', 'ffddaa'], 0.63, 0],
 	[7.6, ['4585c1', '83b2d9', 'f7e2bd', '415726', '96a158', 'ffe5b9'], 0.29, 0],
 	[11, ['2b78bd', '71b5ea', 'cae9f6', '4c652a', '8ea44e', 'e6f4f5'], 0, 0],
 	[16, ['347ebe', '7fb6df', 'd8edf3', '475e28', '8b9e4b', 'fff0cd'], 0, 0],
 	[19, ['3c6f9d', '9ea1ba', 'ffddb1', '414e25', '8f9250', 'ffe3a9'], 0.32, 0],
-	[20.45, ['263857', '976373', 'ffbb81', '303a22', '696642', 'ffd9a0'], 0.52, 0],
+	[sunset, ['263857', '976373', 'ffbb81', '303a22', '696642', 'ffd9a0'], 0.52, 0],
 	[21, ['10182d', '414463', 'b27276', '181f14', '414434', 'cc8e7b'], 0.22, 0.16],
 	[21.65, ['070b16', '111b32', '2d3452', '10160d', '232e1e', '5c627d'], 0.06, 0.65],
 	[22.43, midnight, 0, 1],
@@ -52,6 +54,9 @@ export const createLandscapeRenderer = (landscape: HTMLElement, canvas: HTMLCanv
 			})
 			landscape.style.setProperty('--sun-position', hour < 12 ? '23%' : '78%')
 			landscape.style.setProperty('--sun-strength', interpolate(from.horizonGlow, to.horizonGlow, blend).toFixed(3))
+			// Move from one viewport width to one cloud width past the left edge.
+			const cloudProgress = Math.min(1, Math.max(0, (hour - civilDawn) / (sunset - civilDawn)))
+			landscape.style.setProperty('--cloud-x', `calc(${(1 - cloudProgress) * 100}vw - ${cloudProgress * 100}%)`)
 			starSky.render(hour, interpolate(from.darkness, to.darkness, blend))
 		},
 		stop: starSky.stop,

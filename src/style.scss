@@ -212,6 +212,20 @@ $mobile-figure-height: $mobile-head-bottom + $mobile-head-height;
 		background: linear-gradient(to bottom, var(--grass-far, #77754d), var(--grass-near, #303b21));
 	}
 
+	&__cloud {
+		position: absolute;
+		top: 4%;
+		left: 0;
+		width: clamp(110px, 15vw, 220px);
+		height: auto;
+		transform: translateX(var(--cloud-x, 100vw));
+		pointer-events: none;
+
+		@media (max-width: 767px) and (orientation: portrait) {
+			top: min(60%, calc(40px + var(--info-width) / #{$info-aspect-ratio}));
+		}
+	}
+
 	&__stars {
 		position: absolute;
 		inset: 0;
