@@ -30,6 +30,12 @@ $site-font-family: 'Helvetica Neue', Helvetica, Inter, Arial, sans-serif;
 	}
 }
 
+@mixin media-full-size-scene {
+	@media (min-width: 768px) and (min-height: 551px) {
+		@content;
+	}
+}
+
 @mixin media-lg {
 
 	@media (min-width: 992px) {
@@ -68,20 +74,44 @@ html.is-ready body {
 }
 
 /* Landing */
+$info-aspect-ratio: 1.618034;
+$info-padding: clamp(16px, 4vw, 32px);
+$info-text-inset: clamp(24px, 5.4vw, 40px);
+$mobile-tv-width: 150;
+$mobile-head-bottom: 166;
+$mobile-head-height: 47;
+$mobile-figure-height: $mobile-head-bottom + $mobile-head-height;
+
+:root {
+	--info-width: min(360px, calc(100vw - 48px));
+	// Leave 24px above the panel and another 24px between the panel and the head.
+	--figure-room: calc(100svh - 48px - var(--info-width) / #{$info-aspect-ratio});
+	--figure-unit: clamp(0.5px, min(0.35vw, calc((var(--figure-room) - 36px) / #{$mobile-figure-height})), 1.6px);
+	--figure-bottom: clamp(36px, calc(var(--figure-room) - #{$mobile-figure-height} * var(--figure-unit)), 100px);
+	--figure-left: min(50%, calc(100% - 24px - #{$mobile-tv-width} * var(--figure-unit)));
+
+	@media (orientation: landscape) and (max-height: 550px) {
+		--info-width: min(360px, calc(50vw - 36px));
+		--info-bottom-padding: 8px;
+		--figure-room: calc(100svh - 38px);
+		--figure-left: calc(100% - 24px - #{$mobile-tv-width} * var(--figure-unit));
+	}
+}
+
 .site-intro {
 	z-index: 5;
 	position: absolute;
 	top: 24px;
 	left: 24px;
 	box-sizing: border-box;
-	width: min(360px, calc(100vw - 48px));
-	aspect-ratio: 1.618034;
-	padding: clamp(16px, 4vw, 32px);
+	width: var(--info-width);
+	aspect-ratio: $info-aspect-ratio;
+	padding: $info-text-inset $info-padding var(--info-bottom-padding, #{$info-padding}) $info-text-inset;
 	color: #fff;
 	background-color: #0b0b0b;
 	pointer-events: none;
 
-	@include media-md {
+	@include media-full-size-scene {
 		top: 9vh;
 		left: 11vw;
 		width: 400px;
@@ -93,7 +123,7 @@ html.is-ready body {
 		font-weight: 800;
 		line-height: 1;
 
-		@include media-md {
+		@include media-full-size-scene {
 			font-size: 64px;
 		}
 	}
@@ -271,8 +301,13 @@ $sky-background-size: list.length($sky-shades) * 100%;
 /* TV */
 .tv {
 	position: absolute;
-	bottom: 100px;
-	left: 50%;
+	bottom: var(--figure-bottom);
+	left: var(--figure-left);
+
+	@include media-full-size-scene {
+		bottom: 100px;
+		left: 50%;
+	}
 
 	&__screen {
 		position: absolute;
@@ -295,9 +330,9 @@ $sky-background-size: list.length($sky-shades) * 100%;
 	&__set {
 		position: relative;
 		z-index: 2;
-		width: 150px;
+		width: calc(#{$mobile-tv-width} * var(--figure-unit));
 
-		@include media-md {
+		@include media-full-size-scene {
 			width: 250px;
 		}
 	}
@@ -306,13 +341,15 @@ $sky-background-size: list.length($sky-shades) * 100%;
 /* Art body */
 .art-body {
 	position: absolute;
-	bottom: 140px;
-	left: 50%;
+	bottom: calc(var(--figure-bottom) + 40 * var(--figure-unit));
+	left: var(--figure-left);
 	z-index: 3;
-	margin-left: 70px;
-	width: 72px;
+	margin-left: calc(70 * var(--figure-unit));
+	width: calc(72 * var(--figure-unit));
 
-	@include media-md {
+	@include media-full-size-scene {
+		bottom: 140px;
+		left: 50%;
 		margin-left: 90px;
 		width: 145px;
 	}
@@ -333,17 +370,17 @@ $sky-background-size: list.length($sky-shades) * 100%;
 
 .art-head {
 	position: absolute !important; // Dragabilly override
-	bottom: 266px;
-	left: calc(50% + 96px);
+	bottom: calc(var(--figure-bottom) + #{$mobile-head-bottom} * var(--figure-unit));
+	left: calc(var(--figure-left) + 96 * var(--figure-unit));
 	z-index: 5;
 	display: block;
-	width: 27px;
-	height: 47px;
+	width: calc(27 * var(--figure-unit));
+	height: calc(#{$mobile-head-height} * var(--figure-unit));
 	background-size: contain;
 	background-repeat: no-repeat;
 	cursor: pointer;
 
-	@include media-md {
+	@include media-full-size-scene {
 		bottom: 400px;
 		left: calc(50% + 143px);
 		width: 54px;
@@ -356,10 +393,10 @@ $sky-background-size: list.length($sky-shades) * 100%;
 
 	&[data-face='up'] {
 		background-image: url('images/up.png');
-		margin-bottom: -4px;
-		margin-left: 4px;
+		margin-bottom: calc(-4 * var(--figure-unit));
+		margin-left: calc(4 * var(--figure-unit));
 
-		@include media-md {
+		@include media-full-size-scene {
 			margin-bottom: -8px;
 			margin-left: 8px;
 		}
@@ -367,25 +404,29 @@ $sky-background-size: list.length($sky-shades) * 100%;
 
 	&[data-face='right'] {
 		background-image: url('images/right.png');
-		margin-left: 1px;
+		margin-left: var(--figure-unit);
 
-		@include media-md {
+		@include media-full-size-scene {
 			margin-left: 3px;
 		}
 	}
 
 	&[data-face='down'] {
 		background-image: url('images/down.png');
-		margin-bottom: -4px;
+		margin-bottom: calc(-4 * var(--figure-unit));
 
-		@include media-md {
+		@include media-full-size-scene {
 			margin-bottom: -8px;
 		}
 	}
 
 	&[data-face='left'] {
 		background-image: url('images/left.png');
-		margin-left: -1px;
+		margin-left: calc(-1 * var(--figure-unit));
+
+		@include media-full-size-scene {
+			margin-left: -1px;
+		}
 	}
 
 	&[data-face='ahh'] {
