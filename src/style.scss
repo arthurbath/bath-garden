@@ -167,6 +167,7 @@ $mobile-figure-height: $mobile-head-bottom + $mobile-head-height;
 		flex: 0 0 auto;
 		width: 18px;
 		height: 18px;
+		transform: translateY(3.5px); // Center against the underlined label's visible height.
 	}
 }
 
