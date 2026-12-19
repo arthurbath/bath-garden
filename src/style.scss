@@ -345,6 +345,7 @@ $mobile-figure-height: $mobile-head-bottom + $mobile-head-height;
 	height: calc(#{$mobile-head-height} * var(--figure-unit));
 	background-size: contain;
 	background-repeat: no-repeat;
+	filter: contrast(1.12) brightness(0.98);
 	cursor: pointer;
 
 	@include media-full-size-scene {
@@ -371,10 +372,10 @@ $mobile-figure-height: $mobile-head-bottom + $mobile-head-height;
 
 	&[data-face='right'] {
 		background-image: url('images/right.png');
-		margin-left: var(--figure-unit);
+		margin-left: calc(2 * var(--figure-unit));
 
 		@include media-full-size-scene {
-			margin-left: 3px;
+			margin-left: 5px;
 		}
 	}
 
@@ -389,10 +390,10 @@ $mobile-figure-height: $mobile-head-bottom + $mobile-head-height;
 
 	&[data-face='left'] {
 		background-image: url('images/left.png');
-		margin-left: calc(-1 * var(--figure-unit));
+		margin-left: calc(-2 * var(--figure-unit));
 
 		@include media-full-size-scene {
-			margin-left: -1px;
+			margin-left: -3px;
 		}
 	}
 
