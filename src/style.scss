@@ -385,7 +385,8 @@ $mobile-figure-height: $mobile-body-bottom + ($head-offset-bottom + $head-height
 	height: calc(#{$head-height} * var(--art-unit));
 	background-size: contain;
 	background-repeat: no-repeat;
-	filter: contrast(1.12) brightness(0.98);
+	// Calibrate the paper and ink to the tones of the body drawing.
+	filter: brightness(var(--head-paper-brightness, 0.925)) contrast(1.35);
 	cursor: pointer;
 
 	&[data-face='center'] {
@@ -393,6 +394,7 @@ $mobile-figure-height: $mobile-body-bottom + ($head-offset-bottom + $head-height
 	}
 
 	&[data-face='up'] {
+		--head-paper-brightness: 0.933;
 		background-image: url('images/up.png');
 		margin-bottom: calc(-13 * var(--art-unit));
 		margin-left: calc(8 * var(--art-unit));
@@ -404,11 +406,13 @@ $mobile-figure-height: $mobile-body-bottom + ($head-offset-bottom + $head-height
 	}
 
 	&[data-face='down'] {
+		--head-paper-brightness: 0.92;
 		background-image: url('images/down.png');
 		margin-bottom: calc(-8 * var(--art-unit));
 	}
 
 	&[data-face='left'] {
+		--head-paper-brightness: 0.947;
 		background-image: url('images/left.png');
 		margin-left: calc(-3 * var(--art-unit));
 	}
