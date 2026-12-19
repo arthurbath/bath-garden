@@ -398,8 +398,8 @@ $mobile-figure-height: $mobile-body-bottom + ($head-offset-bottom + $head-height
 		background-image: url('images/up.png');
 		// Trim the neck tab after accounting for the sprite's transparent padding.
 		clip-path: inset(0 0 calc(13 * var(--art-unit)));
-		margin-bottom: calc(-13 * var(--art-unit));
-		margin-left: calc(6 * var(--art-unit));
+		margin-bottom: calc(-11 * var(--art-unit));
+		margin-left: calc(7 * var(--art-unit));
 	}
 
 	&[data-face='right'] {
