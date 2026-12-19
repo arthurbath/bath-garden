@@ -1,6 +1,12 @@
 import './style.scss'
 
 import Draggabilly from 'draggabilly'
+import {
+	AlarmClock, BatteryCharging, BookOpen, Camera, CloudLightning, Coffee,
+	Compass, createElement, Disc3, Feather, FlaskConical, Gamepad2, Globe,
+	Heart, Hourglass, KeyRound, Leaf, Lightbulb, Mail, Megaphone, Moon,
+	Music, Paperclip, Phone, Rocket, Scissors, Settings, Star, Umbrella, Wrench, Zap,
+} from 'lucide'
 
 import { animateLandscape } from './landscape'
 import { animateTesseract } from './tesseract'
@@ -11,7 +17,12 @@ declare module 'draggabilly' {
 	}
 }
 
-const rubbleSymbols = ['📞', '📱', '', '', '✉', '🔿', '✎', '✒', '📎', '', '', '', '➦', '👤', '👥', '', '', '', '', '', '', '➢', '🎯', '', '', '♥', '♡', '★', '☆', '👍', '👎', '', '', '❞', '⌂', '', '🔍', '🔦', '', '🔔', '🔗', '⚑', '⚙', '⚒', '🏆', '', '📷', '📣', '☽', '🎨', '🍂', '♪', '♫', '💥', '🎓', '📕', '📰', '👜', '✈', '', '', '🕔', '🎤', '📅', '⚡', '⛈', '💧', '💿', '💼', '💨', '⏳', '🛇', '🎔', '', '🔑', '🔋', '📾', '', '📽', '☕', '🚀', '', '🛆', '🛈', '🌎', '⌨', '', '', '', '', '', '', '🔅', '🔆', '◑', '', '💻', '∞', '💡', '💳', '📸', '✇', '📋', '', '📦', '🎫', '📶', '💦', '◴', '📊', '🔾', '🔒', '🔓', '⊟', '⊞', '❎', '⊖', '⊕', '✖', '⌫', '', '', '⚠', '🔄', '⟳', '⟲', '🔀', '🔙', '↳', '', '🔁', '', '↰', '⇆', '', '', '⚏', '☰', '📄', '', '', '', '', '🌄', '🎬', '🎵', '📁', '', '', '📤', '📥', '💾', '', '☁', '', '📑', '📖', '▶', '‖', '●', '■', '⏩', '⏪', '', '', '🔊', '🔇', '🕨', '🕩', '🕪', '🕬', '', '', '', '', '', '', '', '']
+const rubbleIcons = [
+	AlarmClock, BatteryCharging, BookOpen, Camera, CloudLightning, Coffee,
+	Compass, Disc3, Feather, FlaskConical, Gamepad2, Globe, Heart, Hourglass,
+	KeyRound, Leaf, Lightbulb, Mail, Megaphone, Moon, Music, Paperclip,
+	Phone, Rocket, Scissors, Settings, Star, Umbrella, Wrench, Zap,
+]
 
 type Face = 'center' | 'up' | 'right' | 'down' | 'left' | 'ahh'
 type Channel = 'static' | 'eye'
@@ -53,8 +64,17 @@ document.addEventListener('DOMContentLoaded', () => {
 	const landscape = requireElement<HTMLElement>('.landscape')
 	const stars = requireElement<HTMLCanvasElement>('.landscape__stars')
 	const rubble = requireElement<HTMLElement>('.rubble')
+	const rubbleBits = rubble.querySelectorAll<HTMLElement>('.rubble__bit')
 	const tesseract = requireElement<HTMLCanvasElement>('.tesseract')
 	const stopLandscape = animateLandscape(landscape, stars, tv)
+
+	// Put a random set of SVGs in the hidden pile before any drop can reveal it.
+	const availableIcons = [...rubbleIcons]
+	rubbleBits.forEach(bit => {
+		const index = Math.floor(Math.random() * availableIcons.length)
+		const [icon] = availableIcons.splice(index, 1)
+		bit.append(createElement(icon))
+	})
 
 	const headChange = (event: MouseEvent) => {
 		const artHeadRect = artHead.getBoundingClientRect()
@@ -141,8 +161,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		rubble.style.bottom = `${headDropFloor}px`
 		rubble.style.left = window.getComputedStyle(artHead).left
 
-		rubble.querySelectorAll<HTMLElement>('.rubble__bit').forEach(rubbleBit => {
-			rubbleBit.textContent = rubbleSymbols[Math.floor(Math.random() * rubbleSymbols.length)]
+		rubbleBits.forEach(rubbleBit => {
 			rubbleBit.style.setProperty('--rubble-delay', `${Math.random() * 1000 + 500}ms`)
 			rubbleBit.classList.add('rubble__bit--appeared')
 		})

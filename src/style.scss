@@ -6,13 +6,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;800&display=swap');
 
 /* Fonts */
-@font-face {
-	font-weight: 400;
-	font-style: normal;
-	font-family: Entypo;
-	src: url('fonts/entypo.woff') format('woff');
-}
-
 $site-font-family: 'Helvetica Neue', Helvetica, Inter, Arial, sans-serif;
 
 /* Mixins */
@@ -453,6 +446,7 @@ $rubble-bit-coord-rows: ((5, 7)),
 /* stylelint-enable */
 
 .rubble {
+	--rubble-shadow-blur: 5px;
 	position: absolute;
 	z-index: 6;
 	display: grid;
@@ -460,18 +454,12 @@ $rubble-bit-coord-rows: ((5, 7)),
 	grid-template-rows: repeat(5, 7px);
 	margin-left: -10px;
 	color: #fff;
-	font-family: Entypo;
-	font-size: 20px;
-	font-weight: 400;
-	text-align: center;
-	text-shadow: 0 0 5px rgba(0, 0, 0, 0.3);
-	line-height: 0; // Align symbols with tops of containers instead of baselines
+	filter: drop-shadow(0 0 var(--rubble-shadow-blur) rgb(0 0 0 / 0.3));
 
 	@include media-md {
+		--rubble-shadow-blur: 10px;
 		grid-template-columns: repeat(10, 10px);
 		grid-template-rows: repeat(5, 14px);
-		font-size: 40px;
-		text-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
 		margin-left: -20px;
 	}
 
@@ -510,6 +498,14 @@ $rubble-bit-coord-rows: ((5, 7)),
 					}
 				}
 			}
+		}
+
+		svg {
+			display: block;
+			width: 100%;
+			height: auto;
+			stroke-width: 2.6;
+			transform: translateY(-50%); // Center each icon on the top of its grid row.
 		}
 
 		&--appeared {
