@@ -414,6 +414,7 @@ $mobile-figure-height: $mobile-body-bottom + ($head-offset-bottom + $head-height
 	&[data-face='left'] {
 		--head-paper-brightness: 0.947;
 		background-image: url('images/left.png');
+		margin-bottom: calc(-2 * var(--art-unit));
 		margin-left: calc(-3 * var(--art-unit));
 	}
 
