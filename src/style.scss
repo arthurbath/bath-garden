@@ -272,6 +272,10 @@ $mobile-figure-height: $mobile-head-bottom + $mobile-head-height;
 		transform: translateY(100%);
 	}
 
+	.tv::before {
+		opacity: 0;
+	}
+
 	@media (prefers-reduced-motion: no-preference) {
 		.seated-figure {
 			animation: hover-figure 4s ease-in-out infinite;
@@ -284,10 +288,26 @@ $mobile-figure-height: $mobile-head-bottom + $mobile-head-height;
 	position: absolute;
 	bottom: var(--figure-bottom);
 	left: var(--figure-left);
+	transform: scale(0.88);
+	transform-origin: 70% 12%; // Keep the seat in the same place as the cabinet shrinks.
 
 	@include media-full-size-scene {
 		bottom: 100px;
 		left: 50%;
+	}
+
+	&::before {
+		position: absolute;
+		bottom: -45%;
+		left: -23%;
+		width: 125%;
+		height: 69%;
+		background: radial-gradient(ellipse 48% 63% at 51% 36%, rgb(215 230 244 / 0.3), rgb(153 184 206 / 0.12) 47%, transparent 83%);
+		opacity: var(--tv-glow-strength, 0);
+		transform: scaleX(var(--tv-glow-spread, 1));
+		transform-origin: 51% 36%;
+		pointer-events: none;
+		content: '';
 	}
 
 	&__screen {

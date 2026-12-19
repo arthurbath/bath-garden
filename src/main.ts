@@ -54,7 +54,7 @@ document.addEventListener('DOMContentLoaded', () => {
 	const stars = requireElement<HTMLCanvasElement>('.landscape__stars')
 	const rubble = requireElement<HTMLElement>('.rubble')
 	const tesseract = requireElement<HTMLCanvasElement>('.tesseract')
-	const stopLandscape = animateLandscape(landscape, stars)
+	const stopLandscape = animateLandscape(landscape, stars, tv)
 
 	const headChange = (event: MouseEvent) => {
 		const artHeadRect = artHead.getBoundingClientRect()
