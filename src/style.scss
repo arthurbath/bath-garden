@@ -184,6 +184,17 @@ $sky-background-size: list.length($sky-shades) * 100%;
 	flex-direction: column;
 	width: 100%;
 	height: 100%;
+	overflow: clip;
+
+	&__sky,
+	&__earth {
+		position: relative;
+		transition: transform 1.5s cubic-bezier(0.7, 0, 0.3, 1);
+
+		@media (prefers-reduced-motion: reduce) {
+			transition: none;
+		}
+	}
 
 	&__sky {
 		flex-grow: 1;
@@ -207,6 +218,51 @@ $sky-background-size: list.length($sky-shades) * 100%;
 		animation-iteration-count: infinite;
 		animation-fill-mode: forwards;
 		animation-timing-function: linear;
+	}
+}
+
+/* Tesseract reveal */
+.tesseract {
+	position: fixed;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	visibility: hidden;
+	pointer-events: none;
+	background: radial-gradient(ellipse at center, #19191e, #0e0e11 53%, #080809);
+}
+
+.seated-figure {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+
+@keyframes hover-figure {
+	50% {
+		transform: translateY(-14px);
+	}
+}
+
+.is-tesseract-revealed {
+	.tesseract {
+		visibility: visible;
+	}
+
+	.landscape__sky {
+		transform: translateY(-100%);
+		animation-play-state: paused;
+	}
+
+	.landscape__earth {
+		transform: translateY(100%);
+		animation-play-state: paused;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.seated-figure {
+			animation: hover-figure 4s ease-in-out infinite;
+		}
 	}
 }
 
@@ -344,6 +400,11 @@ $sky-background-size: list.length($sky-shades) * 100%;
 		animation-iteration-count: 1;
 		animation-fill-mode: forwards;
 		animation-timing-function: ease-in;
+		pointer-events: none;
+
+		@media (prefers-reduced-motion: reduce) {
+			animation-duration: 0s;
+		}
 	}
 
 	&--faded {
@@ -386,7 +447,7 @@ $rubble-bit-coord-rows: ((5, 7)),
 
 	&__bit {
 		opacity: 0;
-		transition: opacity 2s;
+		transition: opacity 2s var(--rubble-delay, 0ms);
 		$rubble-bit-total: 0;
 
 		@for $i from 1 through list.length($rubble-bit-coord-rows) {
@@ -429,12 +490,16 @@ $rubble-bit-coord-rows: ((5, 7)),
 
 /* Dog */
 .dog {
-	position: fixed;
+	position: absolute;
 	bottom: -15px;
 	left: -200px; // Always furthest left to prevent peek during window resize
 	z-index: 7;
 	width: 100px;
 	transition: left 7s linear;
+
+	@media (prefers-reduced-motion: reduce) {
+		transition: none;
+	}
 
 	@include media-md {
 		bottom: -30px;

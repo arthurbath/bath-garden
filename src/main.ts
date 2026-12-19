@@ -2,6 +2,8 @@ import './style.scss'
 
 import Draggabilly from 'draggabilly'
 
+import { animateTesseract } from './tesseract'
+
 const rubbleSymbols = ['📞', '📱', '', '', '✉', '🔿', '✎', '✒', '📎', '', '', '', '➦', '👤', '👥', '', '', '', '', '', '', '➢', '🎯', '', '', '♥', '♡', '★', '☆', '👍', '👎', '', '', '❞', '⌂', '', '🔍', '🔦', '', '🔔', '🔗', '⚑', '⚙', '⚒', '🏆', '', '📷', '📣', '☽', '🎨', '🍂', '♪', '♫', '💥', '🎓', '📕', '📰', '👜', '✈', '', '', '🕔', '🎤', '📅', '⚡', '⛈', '💧', '💿', '💼', '💨', '⏳', '🛇', '🎔', '', '🔑', '🔋', '📾', '', '📽', '☕', '🚀', '', '🛆', '🛈', '🌎', '⌨', '', '', '', '', '', '', '🔅', '🔆', '◑', '', '💻', '∞', '💡', '💳', '📸', '✇', '📋', '', '📦', '🎫', '📶', '💦', '◴', '📊', '🔾', '🔒', '🔓', '⊟', '⊞', '❎', '⊖', '⊕', '✖', '⌫', '', '', '⚠', '🔄', '⟳', '⟲', '🔀', '🔙', '↳', '', '🔁', '', '↰', '⇆', '', '', '⚏', '☰', '📄', '', '', '', '', '🌄', '🎬', '🎵', '📁', '', '', '📤', '📥', '💾', '', '☁', '', '📑', '📖', '▶', '‖', '●', '■', '⏩', '⏪', '', '', '🔊', '🔇', '🕨', '🕩', '🕪', '🕬', '', '', '', '', '', '', '', '']
 
 type Face = 'center' | 'up' | 'right' | 'down' | 'left' | 'ahh'
@@ -30,6 +32,9 @@ const setChannel = (tvScreen: HTMLElement, channel: Channel) => {
 	tvScreen.dataset.channel = channel
 }
 
+const waitForAnimations = (element: Element, subtree = false) =>
+	Promise.allSettled(element.getAnimations({ subtree }).map(animation => animation.finished))
+
 window.addEventListener('load', () => {
 	root.classList.add('is-ready')
 })
@@ -38,6 +43,10 @@ document.addEventListener('DOMContentLoaded', () => {
 	const artHead = requireElement<HTMLElement>('.art-head')
 	const tv = requireElement<HTMLElement>('.tv')
 	const tvScreen = requireElement<HTMLElement>('.tv__screen')
+	const landscape = requireElement<HTMLElement>('.landscape')
+	const rubble = requireElement<HTMLElement>('.rubble')
+	const dog = requireElement<HTMLImageElement>('.dog')
+	const tesseract = requireElement<HTMLCanvasElement>('.tesseract')
 
 	const headChange = (event: MouseEvent) => {
 		const artHeadRect = artHead.getBoundingClientRect()
@@ -92,7 +101,8 @@ document.addEventListener('DOMContentLoaded', () => {
 		setFace(artHead, 'ahh')
 	})
 
-	draggableHead.on('dragEnd', () => {
+	draggableHead.on('dragEnd', async () => {
+		draggableHead.disable()
 		setFace(artHead, 'ahh')
 		setChannel(tvScreen, 'eye')
 
@@ -108,31 +118,25 @@ document.addEventListener('DOMContentLoaded', () => {
 		root.style.setProperty('--head-drop-floor', `${headDropFloorTop}px`)
 
 		artHead.classList.add('art-head--dropped')
+		await waitForAnimations(artHead)
 
-		const postDrop = (event: AnimationEvent) => {
-			event.target?.removeEventListener(event.type, postDrop as EventListener)
+		setChannel(tvScreen, 'static')
+		rubble.style.bottom = `${headDropFloor}px`
+		rubble.style.left = window.getComputedStyle(artHead).left
 
-			setChannel(tvScreen, 'static')
+		rubble.querySelectorAll<HTMLElement>('.rubble__bit').forEach(rubbleBit => {
+			rubbleBit.textContent = rubbleSymbols[Math.floor(Math.random() * rubbleSymbols.length)]
+			rubbleBit.style.setProperty('--rubble-delay', `${Math.random() * 1000 + 500}ms`)
+			rubbleBit.classList.add('rubble__bit--appeared')
+		})
 
-			const rubble = requireElement<HTMLElement>('.rubble')
-			rubble.style.bottom = `${headDropFloor}px`
-			rubble.style.left = window.getComputedStyle(artHead).left
+		artHead.classList.add('art-head--faded')
+		dog.classList.add('dog--walked')
+		await Promise.all([waitForAnimations(artHead), waitForAnimations(rubble, true)])
 
-			document.querySelectorAll<HTMLElement>('.rubble__bit').forEach(rubbleBit => {
-				rubbleBit.textContent = rubbleSymbols[Math.floor(Math.random() * rubbleSymbols.length)]
-
-				window.setTimeout(() => {
-					rubbleBit.classList.add('rubble__bit--appeared')
-				}, Math.random() * 1000 + 500)
-			})
-
-			artHead.classList.add('art-head--faded')
-
-			window.setTimeout(() => {
-				requireElement<HTMLElement>('.dog').classList.add('dog--walked')
-			}, 4000)
-		}
-
-		artHead.addEventListener('animationend', postDrop)
+		artHead.remove()
+		landscape.inert = true
+		root.classList.add('is-tesseract-revealed')
+		animateTesseract(tesseract)
 	})
 })
