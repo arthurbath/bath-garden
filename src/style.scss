@@ -452,8 +452,6 @@ $rubble-bit-coord-rows: ((5, 7)),
 	display: grid;
 	grid-template-columns: repeat(10, 5px);
 	grid-template-rows: repeat(5, 7px);
-	margin-bottom: 4px;
-	margin-left: -10px;
 	color: #fff;
 	filter: drop-shadow(0 0 var(--rubble-shadow-blur) rgb(0 0 0 / 0.3));
 
@@ -461,8 +459,6 @@ $rubble-bit-coord-rows: ((5, 7)),
 		--rubble-shadow-blur: 10px;
 		grid-template-columns: repeat(10, 10px);
 		grid-template-rows: repeat(5, 14px);
-		margin-bottom: 8px;
-		margin-left: -20px;
 	}
 
 	&__bit {

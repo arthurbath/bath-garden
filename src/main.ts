@@ -62,6 +62,7 @@ document.addEventListener('DOMContentLoaded', () => {
 	const tv = requireElement<HTMLElement>('.tv')
 	const tvScreen = requireElement<HTMLElement>('.tv__screen')
 	const landscape = requireElement<HTMLElement>('.landscape')
+	const earth = requireElement<HTMLElement>('.landscape__earth')
 	const stars = requireElement<HTMLCanvasElement>('.landscape__stars')
 	const rubble = requireElement<HTMLElement>('.rubble')
 	const rubbleBits = rubble.querySelectorAll<HTMLElement>('.rubble__bit')
@@ -70,10 +71,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
 	// Put a random set of SVGs in the hidden pile before any drop can reveal it.
 	const availableIcons = [...rubbleIcons]
-	rubbleBits.forEach(bit => {
+	const rubbleGlyphs = Array.from(rubbleBits, bit => {
 		const index = Math.floor(Math.random() * availableIcons.length)
 		const [icon] = availableIcons.splice(index, 1)
-		bit.append(createElement(icon))
+		const glyph = createElement(icon)
+		bit.append(glyph)
+		return glyph
 	})
 
 	const headChange = (event: MouseEvent) => {
@@ -157,9 +160,25 @@ document.addEventListener('DOMContentLoaded', () => {
 		artHead.classList.add('art-head--dropped')
 		await waitForAnimations(artHead)
 
+		const headBounds = artHead.getBoundingClientRect()
+		const earthBounds = earth.getBoundingClientRect()
+		const rubbleBounds = rubble.getBoundingClientRect()
+		const headCenterX = headBounds.left + headBounds.width / 2
+		const headCenterY = headBounds.top + headBounds.height / 2
+		// Average the icon centers so the wider lower rows count toward the pile's center.
+		let glyphCenterSumX = 0
+		let glyphCenterSumY = 0
+		for (const glyph of rubbleGlyphs) {
+			const { left, top, width, height } = glyph.getBoundingClientRect()
+			glyphCenterSumX += left + width / 2 - rubbleBounds.left
+			glyphCenterSumY += top + height / 2 - rubbleBounds.top
+		}
+		const rubbleCenterX = glyphCenterSumX / rubbleGlyphs.length
+		const rubbleCenterY = glyphCenterSumY / rubbleGlyphs.length
+
 		setChannel(tvScreen, 'static')
-		rubble.style.bottom = `${headDropFloor}px`
-		rubble.style.left = window.getComputedStyle(artHead).left
+		rubble.style.left = `${headCenterX - earthBounds.left - rubbleCenterX}px`
+		rubble.style.top = `${headCenterY - earthBounds.top - rubbleCenterY}px`
 
 		rubbleBits.forEach(rubbleBit => {
 			rubbleBit.style.setProperty('--rubble-delay', `${Math.random() * 1000 + 500}ms`)
@@ -170,7 +189,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		await Promise.all([waitForAnimations(artHead), waitForAnimations(rubble, true)])
 
 		artHead.remove()
-		await new Promise<void>(resolve => window.setTimeout(resolve, 900))
+		await new Promise<void>(resolve => window.setTimeout(resolve, 2000))
 
 		landscape.inert = true
 		stopLandscape()
