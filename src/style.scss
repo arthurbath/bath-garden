@@ -245,6 +245,10 @@ $sky-background-size: list.length($sky-shades) * 100%;
 }
 
 .is-tesseract-revealed {
+	.site-intro {
+		filter: drop-shadow(0 0 2px #080809) drop-shadow(0 0 4px #080809);
+	}
+
 	.tesseract {
 		visibility: visible;
 	}
