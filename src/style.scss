@@ -126,6 +126,10 @@ $mobile-figure-height: $mobile-head-bottom + $mobile-head-height;
 		@include media-full-size-scene {
 			font-size: 64px;
 		}
+
+		&-kerned-letter {
+			letter-spacing: 0.025em;
+		}
 	}
 }
 
