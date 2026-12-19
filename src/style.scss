@@ -13,7 +13,7 @@
 	src: url('fonts/entypo.woff') format('woff');
 }
 
-$site-font-family: Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+$site-font-family: 'Helvetica Neue', Helvetica, Inter, Arial, sans-serif;
 
 /* Mixins */
 @mixin media-sm {
@@ -55,6 +55,10 @@ body {
 	height: 100%;
 }
 
+body {
+	font-family: $site-font-family;
+}
+
 html:not(.is-ready) body {
 	visibility: hidden;
 }
@@ -69,14 +73,16 @@ html.is-ready body {
 	position: absolute;
 	top: 24px;
 	left: 24px;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	box-sizing: border-box;
 	width: min(360px, calc(100vw - 48px));
+	aspect-ratio: 1.618034;
+	padding: clamp(16px, 4vw, 32px);
 	color: #fff;
-	font-family: $site-font-family;
-	text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+	background-color: #000;
 	pointer-events: none;
-	transition:
-		opacity 450ms ease,
-		transform 450ms ease;
 
 	@include media-md {
 		top: 9vh;
@@ -115,7 +121,6 @@ html.is-ready body {
 		text-decoration: underline;
 		text-decoration-thickness: 2px;
 		text-underline-offset: 4px;
-		text-shadow: none;
 		transition:
 			color 180ms ease,
 			text-decoration-color 180ms ease;
@@ -245,10 +250,6 @@ $sky-background-size: list.length($sky-shades) * 100%;
 }
 
 .is-tesseract-revealed {
-	.site-intro {
-		filter: drop-shadow(0 0 2px #080809) drop-shadow(0 0 4px #080809);
-	}
-
 	.tesseract {
 		visibility: visible;
 	}
