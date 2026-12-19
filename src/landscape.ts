@@ -3,7 +3,7 @@ import { createStarSky } from './star-sky'
 const colorProperties = ['--sky-top', '--sky-middle', '--sky-horizon', '--grass-near', '--grass-far', '--sun-color']
 const midnight = ['030408', '05070c', '090d17', '090d08', '131a11', '1c263c']
 const daybreak = 5.7
-const cycleDuration = 180_000
+const cycleDuration = 60_000
 
 // Princeton's mid-July sunset is around 8:27 PM, with full darkness just after 10:25 PM.
 const lighting: [hour: number, colors: string[], horizonGlow: number, darkness: number][] = [
