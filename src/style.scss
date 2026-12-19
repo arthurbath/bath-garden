@@ -1,4 +1,5 @@
 @use 'sass:list';
+@use 'sass:math';
 @use 'sass:meta';
 
 @import 'reset-css/reset.css';
@@ -77,9 +78,12 @@ $info-aspect-ratio: 1.618034;
 $info-padding: clamp(16px, 4vw, 32px);
 $info-text-inset: clamp(24px, 5.4vw, 40px);
 $mobile-tv-width: 150;
-$mobile-head-bottom: 166;
-$mobile-head-height: 47;
-$mobile-figure-height: $mobile-head-bottom + $mobile-head-height;
+$mobile-body-bottom: 40;
+$body-width: 145;
+$head-offset-bottom: 260;
+$head-height: 94;
+$mobile-art-scale: math.div(72, $body-width);
+$mobile-figure-height: $mobile-body-bottom + ($head-offset-bottom + $head-height) * $mobile-art-scale;
 
 :root {
 	--info-width: min(360px, calc(100vw - 48px));
@@ -88,6 +92,16 @@ $mobile-figure-height: $mobile-head-bottom + $mobile-head-height;
 	--figure-unit: clamp(0.5px, min(0.35vw, calc((var(--figure-room) - 36px) / #{$mobile-figure-height})), 1.6px);
 	--figure-bottom: clamp(36px, calc(var(--figure-room) - #{$mobile-figure-height} * var(--figure-unit)), 100px);
 	--figure-left: min(50%, calc(100% - 24px - #{$mobile-tv-width} * var(--figure-unit)));
+	// Use the desktop art coordinates at every size, with the body as the anchor.
+	--art-unit: calc(#{$mobile-art-scale} * var(--figure-unit));
+	--art-body-left: calc(var(--figure-left) + 70 * var(--figure-unit));
+	--art-body-bottom: calc(var(--figure-bottom) + #{$mobile-body-bottom} * var(--figure-unit));
+
+	@include media-full-size-scene {
+		--art-unit: 1px;
+		--art-body-left: calc(50% + 90px);
+		--art-body-bottom: 140px;
+	}
 
 	@media (orientation: landscape) and (max-height: 550px) {
 		--info-width: min(360px, calc(50vw - 36px));
@@ -342,18 +356,10 @@ $mobile-figure-height: $mobile-head-bottom + $mobile-head-height;
 /* Art body */
 .art-body {
 	position: absolute;
-	bottom: calc(var(--figure-bottom) + 40 * var(--figure-unit));
-	left: var(--figure-left);
+	bottom: var(--art-body-bottom);
+	left: var(--art-body-left);
 	z-index: 3;
-	margin-left: calc(70 * var(--figure-unit));
-	width: calc(72 * var(--figure-unit));
-
-	@include media-full-size-scene {
-		bottom: 140px;
-		left: 50%;
-		margin-left: 90px;
-		width: 145px;
-	}
+	width: calc(#{$body-width} * var(--art-unit));
 }
 
 /* Art head */
@@ -371,23 +377,16 @@ $mobile-figure-height: $mobile-head-bottom + $mobile-head-height;
 
 .art-head {
 	position: absolute !important; // Dragabilly override
-	bottom: calc(var(--figure-bottom) + #{$mobile-head-bottom} * var(--figure-unit));
-	left: calc(var(--figure-left) + 96 * var(--figure-unit));
+	bottom: calc(var(--art-body-bottom) + #{$head-offset-bottom} * var(--art-unit));
+	left: calc(var(--art-body-left) + 53 * var(--art-unit));
 	z-index: 5;
 	display: block;
-	width: calc(27 * var(--figure-unit));
-	height: calc(#{$mobile-head-height} * var(--figure-unit));
+	width: calc(54 * var(--art-unit));
+	height: calc(#{$head-height} * var(--art-unit));
 	background-size: contain;
 	background-repeat: no-repeat;
 	filter: contrast(1.12) brightness(0.98);
 	cursor: pointer;
-
-	@include media-full-size-scene {
-		bottom: 400px;
-		left: calc(50% + 143px);
-		width: 54px;
-		height: 94px;
-	}
 
 	&[data-face='center'] {
 		background-image: url('images/center.png');
@@ -395,40 +394,23 @@ $mobile-figure-height: $mobile-head-bottom + $mobile-head-height;
 
 	&[data-face='up'] {
 		background-image: url('images/up.png');
-		margin-bottom: calc(-6.5 * var(--figure-unit));
-		margin-left: calc(4 * var(--figure-unit));
-
-		@include media-full-size-scene {
-			margin-bottom: -13px;
-			margin-left: 8px;
-		}
+		margin-bottom: calc(-13 * var(--art-unit));
+		margin-left: calc(8 * var(--art-unit));
 	}
 
 	&[data-face='right'] {
 		background-image: url('images/right.png');
-		margin-left: calc(2 * var(--figure-unit));
-
-		@include media-full-size-scene {
-			margin-left: 5px;
-		}
+		margin-left: calc(5 * var(--art-unit));
 	}
 
 	&[data-face='down'] {
 		background-image: url('images/down.png');
-		margin-bottom: calc(-4 * var(--figure-unit));
-
-		@include media-full-size-scene {
-			margin-bottom: -8px;
-		}
+		margin-bottom: calc(-8 * var(--art-unit));
 	}
 
 	&[data-face='left'] {
 		background-image: url('images/left.png');
-		margin-left: calc(-2 * var(--figure-unit));
-
-		@include media-full-size-scene {
-			margin-left: -3px;
-		}
+		margin-left: calc(-3 * var(--art-unit));
 	}
 
 	&[data-face='ahh'] {
