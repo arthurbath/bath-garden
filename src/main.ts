@@ -2,6 +2,7 @@ import './style.scss'
 
 import Draggabilly from 'draggabilly'
 
+import { animateLandscape } from './landscape'
 import { animateTesseract } from './tesseract'
 
 declare module 'draggabilly' {
@@ -50,8 +51,10 @@ document.addEventListener('DOMContentLoaded', () => {
 	const tv = requireElement<HTMLElement>('.tv')
 	const tvScreen = requireElement<HTMLElement>('.tv__screen')
 	const landscape = requireElement<HTMLElement>('.landscape')
+	const stars = requireElement<HTMLCanvasElement>('.landscape__stars')
 	const rubble = requireElement<HTMLElement>('.rubble')
 	const tesseract = requireElement<HTMLCanvasElement>('.tesseract')
+	const stopLandscape = animateLandscape(landscape, stars)
 
 	const headChange = (event: MouseEvent) => {
 		const artHeadRect = artHead.getBoundingClientRect()
@@ -149,7 +152,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
 		artHead.remove()
 		landscape.inert = true
+		stopLandscape()
 		root.classList.add('is-tesseract-revealed')
 		animateTesseract(tesseract)
+		await waitForAnimations(landscape, true)
+		stars.width = stars.height = 0
 	})
 })
