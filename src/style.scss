@@ -73,15 +73,12 @@ html.is-ready body {
 	position: absolute;
 	top: 24px;
 	left: 24px;
-	display: flex;
-	flex-direction: column;
-	justify-content: center;
 	box-sizing: border-box;
 	width: min(360px, calc(100vw - 48px));
 	aspect-ratio: 1.618034;
 	padding: clamp(16px, 4vw, 32px);
 	color: #fff;
-	background-color: #000;
+	background-color: #0b0b0b;
 	pointer-events: none;
 
 	@include media-md {
