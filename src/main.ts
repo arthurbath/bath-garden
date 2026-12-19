@@ -4,6 +4,12 @@ import Draggabilly from 'draggabilly'
 
 import { animateTesseract } from './tesseract'
 
+declare module 'draggabilly' {
+	interface DraggabillyEventCallback {
+		(eventName: 'pointerCancel', listener: () => void): Draggabilly
+	}
+}
+
 const rubbleSymbols = ['📞', '📱', '', '', '✉', '🔿', '✎', '✒', '📎', '', '', '', '➦', '👤', '👥', '', '', '', '', '', '', '➢', '🎯', '', '', '♥', '♡', '★', '☆', '👍', '👎', '', '', '❞', '⌂', '', '🔍', '🔦', '', '🔔', '🔗', '⚑', '⚙', '⚒', '🏆', '', '📷', '📣', '☽', '🎨', '🍂', '♪', '♫', '💥', '🎓', '📕', '📰', '👜', '✈', '', '', '🕔', '🎤', '📅', '⚡', '⛈', '💧', '💿', '💼', '💨', '⏳', '🛇', '🎔', '', '🔑', '🔋', '📾', '', '📽', '☕', '🚀', '', '🛆', '🛈', '🌎', '⌨', '', '', '', '', '', '', '🔅', '🔆', '◑', '', '💻', '∞', '💡', '💳', '📸', '✇', '📋', '', '📦', '🎫', '📶', '💦', '◴', '📊', '🔾', '🔒', '🔓', '⊟', '⊞', '❎', '⊖', '⊕', '✖', '⌫', '', '', '⚠', '🔄', '⟳', '⟲', '🔀', '🔙', '↳', '', '🔁', '', '↰', '⇆', '', '', '⚏', '☰', '📄', '', '', '', '', '🌄', '🎬', '🎵', '📁', '', '', '📤', '📥', '💾', '', '☁', '', '📑', '📖', '▶', '‖', '●', '■', '⏩', '⏪', '', '', '🔊', '🔇', '🕨', '🕩', '🕪', '🕬', '', '', '', '', '', '', '', '']
 
 type Face = 'center' | 'up' | 'right' | 'down' | 'left' | 'ahh'
@@ -87,16 +93,28 @@ document.addEventListener('DOMContentLoaded', () => {
 
 	draggableHead.on('pointerDown', () => {
 		setFace(artHead, 'ahh')
+		setChannel(tvScreen, 'eye')
 	})
 
-	draggableHead.on('staticClick', () => {
+	const resetPickup = () => {
 		setFace(artHead, 'center')
+		setChannel(tvScreen, 'static')
+	}
+
+	draggableHead.on('staticClick', resetPickup)
+
+	draggableHead.on('pointerCancel', () => {
+		artHead.classList.remove('is-pointer-down')
+		if (artHead.classList.contains('is-dragging')) {
+			draggableHead.dragEnd()
+		} else {
+			resetPickup()
+		}
 	})
 
 	draggableHead.on('dragStart', () => {
 		document.removeEventListener('mousemove', headChange)
 		setFace(artHead, 'ahh')
-		setChannel(tvScreen, 'eye')
 	})
 
 	draggableHead.on('dragEnd', async () => {
