@@ -65,10 +65,11 @@ export const animateTesseract = (canvas: HTMLCanvasElement) => {
 		context.shadowColor = 'rgba(255, 255, 255, 0.25)'
 		context.shadowBlur = 7 * pixelRatio
 		const baseLineWidth = Math.max(3.5, Math.min(7, shortSide * 0.007))
+		const pulsingLineWidth = baseLineWidth * (1 + 0.22 * Math.sin(2 * Math.PI * elapsed / 4.5))
 		for (const { from, to, proximity } of segments) {
 			const brightness = Math.max(0.48, Math.min(1, 0.44 + proximity * 0.38))
 			context.globalAlpha = brightness
-			context.lineWidth = baseLineWidth * (0.65 + brightness * 0.35)
+			context.lineWidth = pulsingLineWidth * (0.65 + brightness * 0.35)
 			context.beginPath()
 			context.moveTo(from.x, from.y)
 			context.lineTo(to.x, to.y)
