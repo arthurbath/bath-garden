@@ -170,6 +170,8 @@ document.addEventListener('DOMContentLoaded', () => {
 		await Promise.all([waitForAnimations(artHead), waitForAnimations(rubble, true)])
 
 		artHead.remove()
+		await new Promise<void>(resolve => window.setTimeout(resolve, 900))
+
 		landscape.inert = true
 		stopLandscape()
 		root.classList.add('is-tesseract-revealed')
