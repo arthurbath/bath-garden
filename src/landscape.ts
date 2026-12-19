@@ -3,7 +3,7 @@ import { createStarSky } from './star-sky'
 const colorProperties = ['--sky-top', '--sky-middle', '--sky-horizon', '--grass-near', '--grass-far', '--sun-color']
 const midnight = ['030408', '05070c', '090d17', '090d08', '131a11', '1c263c']
 const daybreak = 5.7
-const cycleDuration = 300_000
+const cycleDuration = 180_000
 
 // Princeton's mid-July sunset is around 8:27 PM, with full darkness just after 10:25 PM.
 const lighting: [hour: number, colors: string[], horizonGlow: number, darkness: number][] = [
@@ -69,7 +69,8 @@ export const animateLandscape = (landscape: HTMLElement, canvas: HTMLCanvasEleme
 		previousFrame ??= timestamp
 		const interval = timestamp - previousFrame
 		if (interval >= 32) {
-			elapsed += Math.min(interval, 100)
+			// Use the full elapsed time so throttled frames don't slow the cycle.
+			elapsed = (elapsed + interval) % cycleDuration
 			previousFrame = timestamp
 			renderer.render((daybreak + elapsed * 24 / cycleDuration) % 24)
 		}
