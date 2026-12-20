@@ -35,24 +35,7 @@ export const createStarSky = (canvas: HTMLCanvasElement, intro: HTMLElement) => 
 	let noonDays = 0
 	let context: CanvasRenderingContext2D | null | undefined
 
-	const draw = () => {
-		if (!darkness || !width || !height) {
-			if (canvas.width || canvas.height) canvas.width = canvas.height = 0
-			return
-		}
-
-		if (context === undefined) context = canvas.getContext('2d')
-		if (!context) return
-
-		const pixelRatio = Math.min(window.devicePixelRatio, 2)
-		const pixelWidth = Math.round(width * pixelRatio)
-		const pixelHeight = Math.round(height * pixelRatio)
-		if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
-			canvas.width = pixelWidth
-			canvas.height = pixelHeight
-			context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
-		}
-		context.clearRect(0, 0, width, height)
+	const drawStars = (context: CanvasRenderingContext2D) => {
 		context.fillStyle = '#eef4ff'
 
 		// Use USNO mean sidereal time and count forward from local noon through midnight.
@@ -94,7 +77,29 @@ export const createStarSky = (canvas: HTMLCanvasElement, intro: HTMLElement) => 
 			context.arc(x, y, star.radius, 0, 2 * Math.PI)
 			context.fill()
 		}
-		moon.draw(context, hoursSinceNoon, darkness, width, height, moonSkyTop)
+	}
+
+	const draw = () => {
+		const moonPosition = moon.positionAt(hour)
+		if ((!darkness && !moonPosition) || !width || !height) {
+			if (canvas.width || canvas.height) canvas.width = canvas.height = 0
+			return
+		}
+
+		if (context === undefined) context = canvas.getContext('2d')
+		if (!context) return
+
+		const pixelRatio = Math.min(window.devicePixelRatio, 2)
+		const pixelWidth = Math.round(width * pixelRatio)
+		const pixelHeight = Math.round(height * pixelRatio)
+		if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+			canvas.width = pixelWidth
+			canvas.height = pixelHeight
+			context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
+		}
+		context.clearRect(0, 0, width, height)
+		if (darkness) drawStars(context)
+		if (moonPosition) moon.draw(context, moonPosition, darkness, width, height, moonSkyTop)
 	}
 	const moon = createMoon(draw)
 
@@ -113,7 +118,6 @@ export const createStarSky = (canvas: HTMLCanvasElement, intro: HTMLElement) => 
 				// An initial pre-dawn render belongs to the previous evening.
 				const noon = getPrincetonNoon(localHour < 12 ? -1 : 0)
 				noonDays = (noon - j2000) / (24 * millisecondsPerHour)
-				moon.startNight(noon)
 			}
 			hour = localHour
 			darkness = night
