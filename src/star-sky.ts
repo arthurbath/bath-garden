@@ -32,6 +32,7 @@ export const createStarSky = (canvas: HTMLCanvasElement, intro: HTMLElement) => 
 	let moonSkyTop = 0
 	let hour = 0
 	let darkness = 0
+	let moonOpacity = 0
 	let noonDays = 0
 	let context: CanvasRenderingContext2D | null | undefined
 
@@ -81,7 +82,8 @@ export const createStarSky = (canvas: HTMLCanvasElement, intro: HTMLElement) => 
 
 	const draw = () => {
 		const moonPosition = moon.positionAt(hour)
-		if ((!darkness && !moonPosition) || !width || !height) {
+		const visibleMoon = moonOpacity > 0 && moonPosition
+		if ((!darkness && !visibleMoon) || !width || !height) {
 			if (canvas.width || canvas.height) canvas.width = canvas.height = 0
 			return
 		}
@@ -99,7 +101,7 @@ export const createStarSky = (canvas: HTMLCanvasElement, intro: HTMLElement) => 
 		}
 		context.clearRect(0, 0, width, height)
 		if (darkness) drawStars(context)
-		if (moonPosition) moon.draw(context, moonPosition, darkness, width, height, moonSkyTop)
+		if (visibleMoon) moon.draw(context, visibleMoon, darkness, moonOpacity, width, height, moonSkyTop)
 	}
 	const moon = createMoon(draw)
 
@@ -113,7 +115,7 @@ export const createStarSky = (canvas: HTMLCanvasElement, intro: HTMLElement) => 
 	observer.observe(canvas)
 
 	return {
-		render(localHour: number, night: number) {
+		render(localHour: number, night: number, lunarOpacity: number) {
 			if (night && !darkness) {
 				// An initial pre-dawn render belongs to the previous evening.
 				const noon = getPrincetonNoon(localHour < 12 ? -1 : 0)
@@ -121,6 +123,7 @@ export const createStarSky = (canvas: HTMLCanvasElement, intro: HTMLElement) => 
 			}
 			hour = localHour
 			darkness = night
+			moonOpacity = lunarOpacity
 			draw()
 		},
 		stop() {

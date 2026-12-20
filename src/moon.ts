@@ -44,6 +44,30 @@ const makeShadow = (image: HTMLImageElement) => {
 	return canvas
 }
 
+const makePhaseOutline = (fraction: number) => {
+	const edge = new Path2D()
+	const grain = new Path2D()
+	const terminator = 1 - 2 * fraction
+	const wobble = Math.min(0.014, fraction * 0.4, (1 - fraction) * 0.4)
+	edge.moveTo(0, -1)
+	for (let index = 1; index <= 48; index++) {
+		const angle = index * Math.PI / 48
+		const span = Math.sin(angle)
+		const y = -Math.cos(angle)
+		// Fixed, uneven marks keep the graphite texture still as the Moon moves.
+		const x = span * (terminator + wobble * (Math.sin(index * 0.83) + 0.5 * Math.sin(index * 1.97)))
+		edge.lineTo(x, y)
+		const inside = x + span * Math.min(0.036 + 0.012 * Math.sin(index * 0.51), fraction * 0.7)
+		if (index < 4 || index > 45 || index % 11 < 2) grain.moveTo(inside, y)
+		else grain.lineTo(inside, y)
+	}
+	const illuminated = new Path2D(edge)
+	illuminated.lineTo(2, 1)
+	illuminated.lineTo(2, -1)
+	illuminated.closePath()
+	return { edge, grain, illuminated }
+}
+
 export const createMoon = (redraw: () => void) => {
 	const image = new Image()
 	image.onload = redraw
@@ -51,6 +75,7 @@ export const createMoon = (redraw: () => void) => {
 	let shadow: HTMLCanvasElement | undefined
 	let illumination = { fraction: 0, angle: 0 }
 	let illuminationMinute = -1
+	let outline: ReturnType<typeof makePhaseOutline> | undefined
 	let track: ReturnType<typeof createTrack> | undefined
 
 	return {
@@ -64,6 +89,7 @@ export const createMoon = (redraw: () => void) => {
 			if (minute !== illuminationMinute) {
 				illumination = getMoonIllumination(new Date(now))
 				illuminationMinute = minute
+				outline = undefined
 			}
 			if (!image.naturalWidth || illumination.fraction < 0.005) return
 
@@ -81,7 +107,7 @@ export const createMoon = (redraw: () => void) => {
 			}
 		},
 		draw(context: CanvasRenderingContext2D, position: Pick<MoonPosition, 'altitude' | 'azimuth' | 'parallacticAngle'>,
-			darkness: number, width: number, height: number, skyTop: number) {
+			darkness: number, opacity: number, width: number, height: number, skyTop: number) {
 			const { altitude, azimuth, parallacticAngle } = position
 
 			const radius = Math.max(17, Math.min(width * 0.022, 32))
@@ -95,24 +121,28 @@ export const createMoon = (redraw: () => void) => {
 			context.translate(x, y)
 			if (darkness) {
 				shadow ??= makeShadow(image)
-				context.globalAlpha = darkness
+				context.globalAlpha = opacity * darkness
 				if (shadow) context.drawImage(shadow, -radius, -radius, diameter, diameter)
 			}
-			context.globalAlpha = 1
+			context.globalAlpha = opacity
 
-			// A half ellipse traces the terminator. The rest of the mask lets the pencil edge show through.
-			const terminator = 1 - 2 * illumination.fraction
+			const fraction = illumination.fraction
+			outline ??= makePhaseOutline(fraction)
 			context.rotate(tilt)
-			context.beginPath()
-			context.ellipse(0, 0, radius * Math.abs(terminator), radius, 0, -Math.PI / 2, Math.PI / 2, terminator < 0)
-			context.lineTo(0, diameter)
-			context.lineTo(diameter, diameter)
-			context.lineTo(diameter, -diameter)
-			context.lineTo(0, -diameter)
-			context.closePath()
-			context.clip()
+			context.scale(radius, radius)
+			context.clip(outline.illuminated)
 			context.rotate(-tilt)
-			context.drawImage(image, -radius, -radius, diameter, diameter)
+			context.drawImage(image, -1, -1, 2, 2)
+			context.rotate(tilt)
+			context.globalAlpha = opacity * Math.min(1, (1 - fraction) * 15)
+			context.lineCap = 'round'
+			context.lineJoin = 'round'
+			context.lineWidth = Math.min(0.067, fraction * 0.85)
+			context.strokeStyle = 'rgb(50 46 47 / 0.72)'
+			context.stroke(outline.edge)
+			context.lineWidth = Math.min(0.025, fraction * 0.4)
+			context.strokeStyle = 'rgb(67 62 63 / 0.47)'
+			context.stroke(outline.grain)
 			context.restore()
 		},
 	}
