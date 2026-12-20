@@ -437,6 +437,11 @@ $mobile-figure-height: $mobile-body-bottom + ($head-offset-bottom + $head-height
 }
 
 /* Rubble */
+@keyframes appear-rubble {
+	from { opacity: 0; }
+	to { opacity: 1; }
+}
+
 /* stylelint-disable */
 $rubble-bit-coord-rows: ((5, 7)),
                         ((4, 6), (6, 8)),
@@ -455,6 +460,10 @@ $rubble-bit-coord-rows: ((5, 7)),
 	color: #fff;
 	filter: drop-shadow(0 0 var(--rubble-shadow-blur) rgb(0 0 0 / 0.3));
 
+	&[hidden] {
+		display: none;
+	}
+
 	@include media-md {
 		--rubble-shadow-blur: 10px;
 		grid-template-columns: repeat(10, 13px);
@@ -463,7 +472,6 @@ $rubble-bit-coord-rows: ((5, 7)),
 
 	&__bit {
 		opacity: 0;
-		transition: opacity 2s var(--rubble-delay, 0ms);
 		$rubble-bit-total: 0;
 
 		@for $i from 1 through list.length($rubble-bit-coord-rows) {
@@ -507,7 +515,7 @@ $rubble-bit-coord-rows: ((5, 7)),
 		}
 
 		&--appeared {
-			opacity: 1;
+			animation: appear-rubble 2s ease var(--rubble-delay, 0ms) both;
 		}
 	}
 }

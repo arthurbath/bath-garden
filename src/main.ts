@@ -71,10 +71,6 @@ const waitForAnimations = (element: Element, subtree = false) =>
 	Promise.allSettled(element.getAnimations({ subtree }).map(animation => animation.finished))
 
 window.addEventListener('load', () => {
-	root.classList.add('is-ready')
-})
-
-document.addEventListener('DOMContentLoaded', () => {
 	const artHead = requireElement<HTMLElement>('.art-head')
 	const tv = requireElement<HTMLElement>('.tv')
 	const tvScreen = requireElement<HTMLElement>('.tv__screen')
@@ -85,16 +81,6 @@ document.addEventListener('DOMContentLoaded', () => {
 	const rubbleBits = rubble.querySelectorAll<HTMLElement>('.rubble__bit')
 	const tesseract = requireElement<HTMLCanvasElement>('.tesseract')
 	const stopLandscape = animateLandscape(landscape, stars, tv)
-
-	// Put a random set of SVGs in the hidden pile before any drop can reveal it.
-	const availableIcons = [...rubbleIcons]
-	const rubbleGlyphs = Array.from(rubbleBits, bit => {
-		const index = Math.floor(Math.random() * availableIcons.length)
-		const [icon] = availableIcons.splice(index, 1)
-		const glyph = createElement(icon)
-		bit.append(glyph)
-		return glyph
-	})
 
 	const headChange = (event: MouseEvent) => {
 		const artHeadRect = artHead.getBoundingClientRect()
@@ -150,9 +136,11 @@ document.addEventListener('DOMContentLoaded', () => {
 		artHead.classList.remove('is-pointer-down')
 		if (artHead.classList.contains('is-dragging')) {
 			draggableHead.dragEnd()
-		} else {
-			resetPickup()
+			artHead.style.removeProperty('left')
+			artHead.style.removeProperty('top')
+			document.addEventListener('mousemove', headChange)
 		}
+		resetPickup()
 	})
 
 	draggableHead.on('dragStart', () => {
@@ -160,7 +148,9 @@ document.addEventListener('DOMContentLoaded', () => {
 		setFace(artHead, 'ahh')
 	})
 
-	draggableHead.on('dragEnd', async () => {
+	draggableHead.on('dragEnd', async event => {
+		// A cancellation ends Draggabilly's drag without a release event.
+		if (!event) return
 		draggableHead.disable()
 
 		const tvBottom = parseFloat(window.getComputedStyle(tv).bottom)
@@ -176,6 +166,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
 		artHead.classList.add('art-head--dropped')
 		await waitForAnimations(artHead)
+
+		const availableIcons = [...rubbleIcons]
+		const rubbleGlyphs = Array.from(rubbleBits, bit => {
+			const index = Math.floor(Math.random() * availableIcons.length)
+			const [icon] = availableIcons.splice(index, 1)
+			const glyph = createElement(icon)
+			bit.append(glyph)
+			return glyph
+		})
+		rubble.hidden = false
 
 		const headBounds = artHead.getBoundingClientRect()
 		const earthBounds = earth.getBoundingClientRect()
@@ -215,4 +215,6 @@ document.addEventListener('DOMContentLoaded', () => {
 		await waitForAnimations(landscape, true)
 		stars.width = stars.height = 0
 	})
+
+	root.classList.add('is-ready')
 })

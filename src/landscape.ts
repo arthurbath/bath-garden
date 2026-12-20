@@ -6,6 +6,7 @@ const civilDawn = 5.15
 const daybreak = 5.7
 const sunset = 20.45
 const cycleDuration = 60_000
+const maxFrameInterval = 1000 / 30
 
 // Princeton's mid-July sunset is around 8:27 PM, with full darkness just after 10:25 PM.
 const lighting: [hour: number, colors: string[], horizonGlow: number, darkness: number][] = [
@@ -77,30 +78,30 @@ export const animateLandscape = (landscape: HTMLElement, canvas: HTMLCanvasEleme
 	let frame = 0
 
 	const animate = (timestamp: number) => {
-		previousFrame ??= timestamp
-		const interval = timestamp - previousFrame
-		if (interval >= 32) {
-			// Use the full elapsed time so throttled frames don't slow the cycle.
-			elapsed = (elapsed + interval) % cycleDuration
-			previousFrame = timestamp
+		if (previousFrame !== undefined) {
+			// Advance by at most one 30 Hz frame so stalls never skip lighting states.
+			elapsed = (elapsed + Math.min(timestamp - previousFrame, maxFrameInterval)) % cycleDuration
 			renderer.render((daybreak + elapsed * 24 / cycleDuration) % 24)
 		}
+		previousFrame = timestamp
 		frame = requestAnimationFrame(animate)
 	}
 
 	const syncMotion = () => {
 		cancelAnimationFrame(frame)
 		previousFrame = undefined
-		if (!reducedMotion.matches) frame = requestAnimationFrame(animate)
+		if (!reducedMotion.matches && !document.hidden) frame = requestAnimationFrame(animate)
 	}
 
 	renderer.render(daybreak)
 	reducedMotion.addEventListener('change', syncMotion)
+	document.addEventListener('visibilitychange', syncMotion)
 	syncMotion()
 
 	return () => {
 		cancelAnimationFrame(frame)
 		reducedMotion.removeEventListener('change', syncMotion)
+		document.removeEventListener('visibilitychange', syncMotion)
 		renderer.stop()
 	}
 }
