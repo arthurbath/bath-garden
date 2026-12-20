@@ -350,15 +350,32 @@ $mobile-figure-height: $mobile-body-bottom + ($head-offset-bottom + $head-height
 			width: 250px;
 		}
 	}
+
+	&__snow {
+		position: absolute;
+		top: 0;
+		left: 0;
+		z-index: 3;
+		width: 100%;
+		height: auto;
+		pointer-events: none;
+	}
 }
 
 /* Art body */
-.art-body {
+.art-body,
+.art-body-snow {
 	position: absolute;
 	bottom: var(--art-body-bottom);
 	left: var(--art-body-left);
 	z-index: 3;
 	width: calc(#{$body-width} * var(--art-unit));
+}
+
+.art-body-snow {
+	z-index: 4;
+	height: auto;
+	pointer-events: none;
 }
 
 /* Art head */

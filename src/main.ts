@@ -83,7 +83,9 @@ window.addEventListener('load', () => {
 	const rubbleBits = rubble.querySelectorAll<HTMLElement>('.rubble__bit')
 	const tesseract = requireElement<HTMLCanvasElement>('.tesseract')
 	const stopLandscape = animateLandscape(landscape, stars, tv, intro)
-	const snow = new Date().getMonth() === 11 ? startSnowfall(landscape, earth) : undefined
+	const snow = new Date().getMonth() === 11
+		? startSnowfall(landscape, earth, requireElement<HTMLImageElement>('.tv__set'), requireElement<HTMLImageElement>('.art-body'))
+		: undefined
 
 	const headChange = (event: MouseEvent) => {
 		const artHeadRect = artHead.getBoundingClientRect()

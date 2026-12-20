@@ -1,3 +1,5 @@
+import { createArtworkSnow } from './snow-surfaces'
+
 // Overlapping turns and uneven outlines echo the ink contours on the cloud.
 const outlines = [
 	'M .72 -.52 C .44 -1.1 -.36 -1.13 -.78 -.54 C -1.19 .04 -.86 .78 -.29 .9 C .35 1.04 1.06 .51 .92 -.13 C .77 -.75 .07 -1.06 -.49 -.76',
@@ -6,7 +8,7 @@ const outlines = [
 	'M -.72 -.59 C -1.19 -.22 -.99 .47 -.46 .78 C .05 1.09 .78 .82 .92 .21 C 1.01 -.31 .59 -.92 -.04 -.9 C -.63 -.89 -.94 -.38 -.81 .12',
 ]
 
-type Scribble = { path: Path2D, radius: number, angle: number, x: number, depth: number }
+export type Scribble = { path: Path2D, radius: number, angle: number, x: number, depth: number }
 type Flake = Scribble & { foreground: boolean, progress: number, speed: number, drift: number }
 const flakeMargin = 14
 
@@ -39,7 +41,7 @@ const drawScribble = (context: CanvasRenderingContext2D, flake: Scribble, x: num
 	context.restore()
 }
 
-export const startSnowfall = (landscape: HTMLElement, earth: HTMLElement) => {
+export const startSnowfall = (landscape: HTMLElement, earth: HTMLElement, tv: HTMLImageElement, body: HTMLImageElement) => {
 	const backgroundCanvas = makeCanvas('landscape__snowfall')
 	const foregroundCanvas = makeCanvas('landscape__snowfall landscape__snowfall--foreground')
 	const settledCanvas = makeCanvas('landscape__settled-snow')
@@ -81,6 +83,10 @@ export const startSnowfall = (landscape: HTMLElement, earth: HTMLElement) => {
 		drift: 0.07 + Math.random() * 0.15,
 	})
 
+	const artwork = createArtworkSnow(tv, body, makeScribble, (context, flake, x, y) => {
+		drawScribble(context, flake, x, y, true)
+	})
+
 	const drawSettled = (flake: Scribble) => {
 		drawScribble(ground, flake, flake.x * width, flake.depth * groundHeight, true)
 	}
@@ -100,6 +106,7 @@ export const startSnowfall = (landscape: HTMLElement, earth: HTMLElement) => {
 		sizeCanvas(ground, width, groundHeight, ratio)
 		sizeCanvas(background, width, height, ratio)
 		sizeCanvas(foreground, width, height, ratio)
+		artwork.resize(ratio)
 		if (settled.length === 0) {
 			// Start with a light dusting, which also serves as the reduced-motion scene.
 			for (let index = 0; index < Math.floor(width / 16); index++) settled.push(makeScribble())
@@ -130,18 +137,31 @@ export const startSnowfall = (landscape: HTMLElement, earth: HTMLElement) => {
 
 		for (let index = flakes.length - 1; index >= 0; index--) {
 			const flake = flakes[index]
-			const landingDistance = skyHeight + flake.depth * groundHeight + flakeMargin
-			flake.progress = Math.min(1, flake.progress + elapsed * flake.speed / landingDistance)
-			const distance = flake.progress * landingDistance
-			const sway = 12 * Math.sin(flake.angle + distance / 50)
-			const x = (flake.x * width + flakeMargin + flake.drift * distance + sway) % span - flakeMargin
-			if (flake.progress < 1) {
+			const groundDistance = skyHeight + flake.depth * groundHeight + flakeMargin
+			const previousDistance = flake.progress * groundDistance
+			const nextDistance = previousDistance + elapsed * flake.speed
+			const xAt = (distance: number) => {
+				const sway = 12 * Math.sin(flake.angle + distance / 50)
+				return (flake.x * width + flakeMargin + flake.drift * distance + sway) % span - flakeMargin
+			}
+			let landingDistance = groundDistance
+			if (flake.foreground && nextDistance >= groundDistance) {
+				// A flake that passes the cabinet should reach the grass below its face.
+				const floor = artwork.clearGroundY(xAt(groundDistance), groundDistance - flakeMargin, flake.radius)
+				landingDistance = Math.min(height, floor) + flakeMargin
+			}
+			const distance = Math.min(nextDistance, landingDistance)
+			const x = xAt(distance)
+			const caught = flake.foreground && artwork.land(flake, x, previousDistance - flakeMargin, distance - flakeMargin)
+			if (!caught && nextDistance < landingDistance) {
+				flake.progress = distance / groundDistance
 				drawScribble(flake.foreground ? foreground : background, flake, x, distance - flakeMargin, false)
 				continue
 			}
 
-			if (x >= 0 && x < width && settled.length < maxSettled) {
-				const { path, radius, angle, depth } = flake
+			if (!caught && x >= 0 && x < width && settled.length < maxSettled) {
+				const { path, radius, angle } = flake
+				const depth = (landingDistance - flakeMargin - skyHeight) / groundHeight
 				const mark = { path, radius, angle, depth, x: x / width }
 				settled.push(mark)
 				drawSettled(mark)
@@ -170,6 +190,8 @@ export const startSnowfall = (landscape: HTMLElement, earth: HTMLElement) => {
 	const observer = new ResizeObserver(resize)
 	observer.observe(landscape)
 	observer.observe(earth)
+	observer.observe(tv)
+	observer.observe(body)
 	resize()
 	reducedMotion.addEventListener('change', syncMotion)
 	document.addEventListener('visibilitychange', syncMotion)
