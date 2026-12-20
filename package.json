@@ -8,7 +8,8 @@
 	"dependencies": {
 		"draggabilly": "^3.0.0",
 		"lucide": "^1.94.0",
-		"reset-css": "^5.0.2"
+		"reset-css": "^5.0.2",
+		"suncalc": "^2.1.4"
 	},
 	"devDependencies": {
 		"@types/draggabilly": "^3.0.0",

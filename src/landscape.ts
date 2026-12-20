@@ -35,8 +35,8 @@ const stops = lighting.map(([hour, colors, horizonGlow, darkness]) => ({
 
 const interpolate = (from: number, to: number, progress: number) => from + (to - from) * progress
 
-const createLandscapeRenderer = (landscape: HTMLElement, canvas: HTMLCanvasElement, tv: HTMLElement) => {
-	const starSky = createStarSky(canvas)
+const createLandscapeRenderer = (landscape: HTMLElement, canvas: HTMLCanvasElement, tv: HTMLElement, intro: HTMLElement) => {
+	const starSky = createStarSky(canvas, intro)
 
 	return {
 		render(hour: number) {
@@ -70,8 +70,8 @@ const createLandscapeRenderer = (landscape: HTMLElement, canvas: HTMLCanvasEleme
 	}
 }
 
-export const animateLandscape = (landscape: HTMLElement, canvas: HTMLCanvasElement, tv: HTMLElement) => {
-	const renderer = createLandscapeRenderer(landscape, canvas, tv)
+export const animateLandscape = (landscape: HTMLElement, canvas: HTMLCanvasElement, tv: HTMLElement, intro: HTMLElement) => {
+	const renderer = createLandscapeRenderer(landscape, canvas, tv, intro)
 	const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 	let elapsed = 0
 	let previousFrame: number | undefined

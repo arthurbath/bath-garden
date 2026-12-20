@@ -76,12 +76,13 @@ window.addEventListener('load', () => {
 	const tv = requireElement<HTMLElement>('.tv')
 	const tvScreen = requireElement<HTMLElement>('.tv__screen')
 	const landscape = requireElement<HTMLElement>('.landscape')
+	const intro = requireElement<HTMLElement>('.site-intro')
 	const earth = requireElement<HTMLElement>('.landscape__earth')
 	const stars = requireElement<HTMLCanvasElement>('.landscape__stars')
 	const rubble = requireElement<HTMLElement>('.rubble')
 	const rubbleBits = rubble.querySelectorAll<HTMLElement>('.rubble__bit')
 	const tesseract = requireElement<HTMLCanvasElement>('.tesseract')
-	const stopLandscape = animateLandscape(landscape, stars, tv)
+	const stopLandscape = animateLandscape(landscape, stars, tv, intro)
 	const snow = new Date().getMonth() === 11 ? startSnowfall(landscape, earth) : undefined
 
 	const headChange = (event: MouseEvent) => {

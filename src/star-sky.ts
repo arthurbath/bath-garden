@@ -1,18 +1,14 @@
 import { brightStars } from './bright-stars'
+import { createMoon } from './moon'
+import { getPrincetonNoon, latitude, longitude, millisecondsPerHour } from './princeton-sky'
 
 const radians = Math.PI / 180
 // A southeast-facing view from Princeton, New Jersey.
-const latitude = 40.3503 * radians
-const longitude = -74.6595
 const viewAzimuth = 135 * radians
 const viewElevation = 39 * radians
-const hourMilliseconds = 3_600_000
 const j2000 = Date.UTC(2000, 0, 1, 12)
-const timeZone = 'America/New_York'
-const princetonDate = new Intl.DateTimeFormat('en-US', { timeZone, year: 'numeric', month: 'numeric', day: 'numeric' })
-const princetonHour = new Intl.DateTimeFormat('en-US', { timeZone, hour: 'numeric', hourCycle: 'h23' })
-const sinLatitude = Math.sin(latitude)
-const cosLatitude = Math.cos(latitude)
+const sinLatitude = Math.sin(latitude * radians)
+const cosLatitude = Math.cos(latitude * radians)
 const sinAzimuth = Math.sin(viewAzimuth)
 const cosAzimuth = Math.cos(viewAzimuth)
 const sinElevation = Math.sin(viewElevation)
@@ -29,17 +25,12 @@ const stars = brightStars.map(([ra, dec, magnitude]) => ({
 	revealThreshold: Math.max(0.08, 0.12 + magnitude * 0.12),
 }))
 
-const getPrincetonNoon = () => {
-	const dateParts = princetonDate.formatToParts(Date.now())
-	const { year, month, day } = Object.fromEntries(dateParts.map(({ type, value }) => [type, value]))
-	const utcNoon = Date.UTC(Number(year), Number(month) - 1, Number(day), 12)
-	const offset = Number(princetonHour.format(utcNoon)) - 12
-	return (utcNoon - offset * hourMilliseconds - j2000) / (24 * hourMilliseconds)
-}
-
-export const createStarSky = (canvas: HTMLCanvasElement) => {
+export const createStarSky = (canvas: HTMLCanvasElement, intro: HTMLElement) => {
+	const moon = createMoon()
+	const narrowPortrait = window.matchMedia('(max-width: 767px) and (orientation: portrait)')
 	let width = 0
 	let height = 0
+	let moonSkyTop = 0
 	let hour = 0
 	let darkness = 0
 	let noonDays = 0
@@ -66,7 +57,8 @@ export const createStarSky = (canvas: HTMLCanvasElement) => {
 		context.fillStyle = '#eef4ff'
 
 		// Use USNO mean sidereal time and count forward from local noon through midnight.
-		const days = noonDays + ((hour + 12) % 24) / 24
+		const hoursSinceNoon = (hour + 12) % 24
+		const days = noonDays + hoursSinceNoon / 24
 		const siderealAngle = ((18.697375 + 24.065709824279 * days) * 15 + longitude) % 360 * radians
 		const sinSidereal = Math.sin(siderealAngle)
 		const cosSidereal = Math.cos(siderealAngle)
@@ -103,18 +95,25 @@ export const createStarSky = (canvas: HTMLCanvasElement) => {
 			context.arc(x, y, star.radius, 0, 2 * Math.PI)
 			context.fill()
 		}
+		moon.draw(context, hoursSinceNoon, darkness, width, height, moonSkyTop)
 	}
 
 	const observer = new ResizeObserver(([{ contentRect }]) => {
 		width = contentRect.width
 		height = contentRect.height
+		// In portrait, give the Moon room below the site's intro panel.
+		moonSkyTop = narrowPortrait.matches ? Math.min(height * 0.72, intro.offsetTop + intro.offsetHeight + 8) : 0
 		draw()
 	})
 	observer.observe(canvas)
 
 	return {
 		render(localHour: number, night: number) {
-			if (night && !darkness) noonDays = getPrincetonNoon()
+			if (night && !darkness) {
+				const noon = getPrincetonNoon()
+				noonDays = (noon - j2000) / (24 * millisecondsPerHour)
+				moon.startNight(noon)
+			}
 			hour = localHour
 			darkness = night
 			draw()
