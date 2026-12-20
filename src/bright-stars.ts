@@ -1,7 +1,7 @@
 // Yale Bright Star Catalogue, 5th edition (Hoffleit and Warren), VizieR V/50.
 // https://vizier.cfa.harvard.edu/viz-bin/VizieR-3?-source=V/50/catalog
 // J2000 right ascension and declination in degrees, then visual magnitude (V <= 4.25).
-export const summerStars = [
+export const brightStars = [
 	[2.0971, 29.0906, 2.06],
 	[2.2946, 59.1497, 2.27],
 	[2.3529, -45.7475, 3.88],

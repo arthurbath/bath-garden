@@ -1,12 +1,16 @@
-import { summerStars } from './summer-stars'
+import { brightStars } from './bright-stars'
 
 const radians = Math.PI / 180
-// A southeast-facing view from Princeton on the night of July 15–16, 2026 (EDT).
+// A southeast-facing view from Princeton, New Jersey.
 const latitude = 40.3503 * radians
 const longitude = -74.6595
 const viewAzimuth = 135 * radians
 const viewElevation = 39 * radians
-const dayStart = (Date.UTC(2026, 6, 15, 4) - Date.UTC(2000, 0, 1, 12)) / 86_400_000
+const hourMilliseconds = 3_600_000
+const j2000 = Date.UTC(2000, 0, 1, 12)
+const timeZone = 'America/New_York'
+const princetonDate = new Intl.DateTimeFormat('en-US', { timeZone, year: 'numeric', month: 'numeric', day: 'numeric' })
+const princetonHour = new Intl.DateTimeFormat('en-US', { timeZone, hour: 'numeric', hourCycle: 'h23' })
 const sinLatitude = Math.sin(latitude)
 const cosLatitude = Math.cos(latitude)
 const sinAzimuth = Math.sin(viewAzimuth)
@@ -15,8 +19,9 @@ const sinElevation = Math.sin(viewElevation)
 const cosElevation = Math.cos(viewElevation)
 const tanElevation = Math.tan(viewElevation)
 
-const stars = summerStars.map(([ra, dec, magnitude]) => ({
-	rightAscension: ra * radians,
+const stars = brightStars.map(([ra, dec, magnitude]) => ({
+	sinRightAscension: Math.sin(ra * radians),
+	cosRightAscension: Math.cos(ra * radians),
 	sinDeclination: Math.sin(dec * radians),
 	cosDeclination: Math.cos(dec * radians),
 	radius: Math.max(0.45, 1.55 - magnitude * 0.24),
@@ -24,11 +29,20 @@ const stars = summerStars.map(([ra, dec, magnitude]) => ({
 	revealThreshold: Math.max(0.08, 0.12 + magnitude * 0.12),
 }))
 
+const getPrincetonNoon = () => {
+	const dateParts = princetonDate.formatToParts(Date.now())
+	const { year, month, day } = Object.fromEntries(dateParts.map(({ type, value }) => [type, value]))
+	const utcNoon = Date.UTC(Number(year), Number(month) - 1, Number(day), 12)
+	const offset = Number(princetonHour.format(utcNoon)) - 12
+	return (utcNoon - offset * hourMilliseconds - j2000) / (24 * hourMilliseconds)
+}
+
 export const createStarSky = (canvas: HTMLCanvasElement) => {
 	let width = 0
 	let height = 0
 	let hour = 0
 	let darkness = 0
+	let noonDays = 0
 	let context: CanvasRenderingContext2D | null | undefined
 
 	const draw = () => {
@@ -51,9 +65,11 @@ export const createStarSky = (canvas: HTMLCanvasElement) => {
 		context.clearRect(0, 0, width, height)
 		context.fillStyle = '#eef4ff'
 
-		// USNO mean sidereal time. Use July 16 after midnight so the night stays continuous.
-		const days = dayStart + (hour < 12 ? hour + 24 : hour) / 24
+		// Use USNO mean sidereal time and count forward from local noon through midnight.
+		const days = noonDays + ((hour + 12) % 24) / 24
 		const siderealAngle = ((18.697375 + 24.065709824279 * days) * 15 + longitude) % 360 * radians
+		const sinSidereal = Math.sin(siderealAngle)
+		const cosSidereal = Math.cos(siderealAngle)
 		const focalLength = height / (tanElevation + Math.tan(88 * radians - viewElevation))
 		const centerY = height - focalLength * tanElevation
 
@@ -61,9 +77,10 @@ export const createStarSky = (canvas: HTMLCanvasElement) => {
 			if (darkness <= star.revealThreshold) continue
 
 			// Convert equatorial coordinates to east, north and up at the observer.
-			const hourAngle = siderealAngle - star.rightAscension
-			const equatorial = star.cosDeclination * Math.cos(hourAngle)
-			const east = -star.cosDeclination * Math.sin(hourAngle)
+			const cosHourAngle = cosSidereal * star.cosRightAscension + sinSidereal * star.sinRightAscension
+			const sinHourAngle = sinSidereal * star.cosRightAscension - cosSidereal * star.sinRightAscension
+			const equatorial = star.cosDeclination * cosHourAngle
+			const east = -star.cosDeclination * sinHourAngle
 			const north = star.sinDeclination * cosLatitude - equatorial * sinLatitude
 			const up = star.sinDeclination * sinLatitude + equatorial * cosLatitude
 			if (up <= 0) continue
@@ -97,6 +114,7 @@ export const createStarSky = (canvas: HTMLCanvasElement) => {
 
 	return {
 		render(localHour: number, night: number) {
+			if (night && !darkness) noonDays = getPrincetonNoon()
 			hour = localHour
 			darkness = night
 			draw()
