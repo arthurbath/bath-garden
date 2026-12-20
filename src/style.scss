@@ -440,6 +440,10 @@ $mobile-figure-height: $mobile-body-bottom + ($head-offset-bottom + $head-height
 		background-image: url('images/ahh.png');
 	}
 
+	&.is-dragging {
+		z-index: 9;
+	}
+
 	&--dropped {
 		animation-name: drop-head; // Use animation instead of transition to not conflict with Draggabilly
 		animation-duration: 0.5s;
