@@ -14,8 +14,9 @@
 		<link rel="preload" href="images/eye.gif" as="image">
 		<style>
 			html {
+				--info-background: #0b0b0b;
 				color-scheme: light only;
-				background-color: #fff;
+				background-color: var(--info-background);
 			}
 
 			html:not(.is-ready) body {
@@ -41,6 +42,7 @@
 
 				.no-script-message {
 					display: flex;
+					color: #fff;
 					font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 				}
 			</style>

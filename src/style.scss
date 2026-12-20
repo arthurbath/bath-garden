@@ -114,7 +114,7 @@ $mobile-figure-height: $mobile-body-bottom + ($head-offset-bottom + $head-height
 	aspect-ratio: $info-aspect-ratio;
 	padding: $info-text-inset $info-padding var(--info-bottom-padding, #{$info-padding}) $info-text-inset;
 	color: #fff;
-	background-color: #0b0b0b;
+	background-color: var(--info-background);
 	pointer-events: none;
 
 	@include media-full-size-scene {
