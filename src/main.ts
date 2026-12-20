@@ -123,11 +123,13 @@ window.addEventListener('load', () => {
 	})
 
 	draggableHead.on('pointerDown', () => {
+		snow?.pauseSpawning()
 		setFace(artHead, 'ahh')
 		setChannel(tvScreen, 'eye')
 	})
 
 	const resetPickup = () => {
+		snow?.resumeSpawning()
 		setFace(artHead, 'center')
 		setChannel(tvScreen, 'static')
 	}
@@ -154,7 +156,6 @@ window.addEventListener('load', () => {
 		// A cancellation ends Draggabilly's drag without a release event.
 		if (!event) return
 		draggableHead.disable()
-		snow?.stopFalling()
 
 		const tvBottom = parseFloat(window.getComputedStyle(tv).bottom)
 		const dropZone = tvBottom * 0.8
@@ -209,7 +210,10 @@ window.addEventListener('load', () => {
 		await Promise.all([waitForAnimations(artHead), waitForAnimations(rubble, true)])
 
 		artHead.remove()
-		await new Promise<void>(resolve => window.setTimeout(resolve, 2000))
+		await Promise.all([
+			new Promise<void>(resolve => window.setTimeout(resolve, 2000)),
+			snow?.waitForLanding(),
+		])
 
 		landscape.inert = true
 		stopLandscape()
@@ -217,7 +221,7 @@ window.addEventListener('load', () => {
 		animateTesseract(tesseract)
 		await waitForAnimations(landscape, true)
 		stars.width = stars.height = 0
-		snow?.removeSettled()
+		snow?.remove()
 	})
 
 	root.classList.add('is-ready')

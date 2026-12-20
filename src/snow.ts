@@ -7,7 +7,7 @@ const outlines = [
 ]
 
 type Scribble = { path: Path2D, radius: number, angle: number, x: number, depth: number }
-type Flake = Scribble & { progress: number, speed: number, drift: number }
+type Flake = Scribble & { foreground: boolean, progress: number, speed: number, drift: number }
 const flakeMargin = 14
 
 const makeCanvas = (className: string) => {
@@ -40,13 +40,15 @@ const drawScribble = (context: CanvasRenderingContext2D, flake: Scribble, x: num
 }
 
 export const startSnowfall = (landscape: HTMLElement, earth: HTMLElement) => {
-	const fallingCanvas = makeCanvas('landscape__snowfall')
+	const backgroundCanvas = makeCanvas('landscape__snowfall')
+	const foregroundCanvas = makeCanvas('landscape__snowfall landscape__snowfall--foreground')
 	const settledCanvas = makeCanvas('landscape__settled-snow')
-	const air = fallingCanvas.getContext('2d')
+	const background = backgroundCanvas.getContext('2d')
+	const foreground = foregroundCanvas.getContext('2d')
 	const ground = settledCanvas.getContext('2d')
-	if (!air || !ground) return
+	if (!background || !foreground || !ground) return
 
-	landscape.append(fallingCanvas)
+	landscape.append(backgroundCanvas, foregroundCanvas)
 	earth.prepend(settledCanvas)
 
 	const paths = outlines.map(outline => new Path2D(outline))
@@ -56,10 +58,12 @@ export const startSnowfall = (landscape: HTMLElement, earth: HTMLElement) => {
 	let width = 0
 	let height = 0
 	let groundHeight = 0
+	let targetFlakes = 0
 	let maxSettled = 0
 	let frame = 0
 	let previousFrame: number | undefined
-	let falling = true
+	let spawning = true
+	let resolveLanding: (() => void) | undefined
 
 	const makeScribble = (): Scribble => ({
 		path: paths[Math.floor(Math.random() * paths.length)],
@@ -71,6 +75,7 @@ export const startSnowfall = (landscape: HTMLElement, earth: HTMLElement) => {
 
 	const makeFlake = (progress: number): Flake => ({
 		...makeScribble(),
+		foreground: Math.random() < 0.35,
 		progress,
 		speed: 78 + Math.random() * 75,
 		drift: 0.07 + Math.random() * 0.15,
@@ -80,40 +85,58 @@ export const startSnowfall = (landscape: HTMLElement, earth: HTMLElement) => {
 		drawScribble(ground, flake, flake.x * width, flake.depth * groundHeight, true)
 	}
 
+	const refill = (seedInFlight = false) => {
+		while (flakes.length < targetFlakes) flakes.push(makeFlake(seedInFlight ? Math.random() : 0))
+	}
+
 	const resize = () => {
+		const firstLayout = width === 0
 		width = landscape.clientWidth
 		height = landscape.clientHeight
 		groundHeight = earth.clientHeight
+		targetFlakes = Math.max(24, Math.min(230, Math.round(width * height / 6700)))
 		maxSettled = Math.min(2600, Math.round(width * 1.85))
 		const ratio = Math.min(window.devicePixelRatio, 2)
 		sizeCanvas(ground, width, groundHeight, ratio)
+		sizeCanvas(background, width, height, ratio)
+		sizeCanvas(foreground, width, height, ratio)
 		if (settled.length === 0) {
 			// Start with a light dusting, which also serves as the reduced-motion scene.
 			for (let index = 0; index < Math.floor(width / 16); index++) settled.push(makeScribble())
 		}
 		settled.forEach(drawSettled)
-		if (!falling) return
-		sizeCanvas(air, width, height, ratio)
-		const count = Math.max(24, Math.min(230, Math.round(width * height / 6700)))
-		flakes.length = Math.min(flakes.length, count)
-		while (flakes.length < count) flakes.push(makeFlake(Math.random()))
+		if (spawning && !reducedMotion.matches) {
+			flakes.length = Math.min(flakes.length, targetFlakes)
+			refill(firstLayout)
+		}
+	}
+
+	const clearFalling = () => {
+		background.clearRect(0, 0, width, height)
+		foreground.clearRect(0, 0, width, height)
+	}
+
+	const finishLanding = () => {
+		resolveLanding?.()
+		resolveLanding = undefined
 	}
 
 	const animate = (timestamp: number) => {
 		const elapsed = previousFrame === undefined ? 0 : Math.min(timestamp - previousFrame, 50) / 1000
 		previousFrame = timestamp
-		air.clearRect(0, 0, width, height)
+		clearFalling()
 		const span = width + 2 * flakeMargin
 		const skyHeight = height - groundHeight
 
-		for (const [index, flake] of flakes.entries()) {
+		for (let index = flakes.length - 1; index >= 0; index--) {
+			const flake = flakes[index]
 			const landingDistance = skyHeight + flake.depth * groundHeight + flakeMargin
 			flake.progress = Math.min(1, flake.progress + elapsed * flake.speed / landingDistance)
 			const distance = flake.progress * landingDistance
 			const sway = 12 * Math.sin(flake.angle + distance / 50)
 			const x = (flake.x * width + flakeMargin + flake.drift * distance + sway) % span - flakeMargin
 			if (flake.progress < 1) {
-				drawScribble(air, flake, x, distance - flakeMargin, false)
+				drawScribble(flake.foreground ? foreground : background, flake, x, distance - flakeMargin, false)
 				continue
 			}
 
@@ -123,17 +146,25 @@ export const startSnowfall = (landscape: HTMLElement, earth: HTMLElement) => {
 				settled.push(mark)
 				drawSettled(mark)
 			}
-			flakes[index] = makeFlake(0)
+			if (spawning) flakes[index] = makeFlake(0)
+			else flakes.splice(index, 1)
 		}
 
-		frame = requestAnimationFrame(animate)
+		if (flakes.length) frame = requestAnimationFrame(animate)
+		else finishLanding()
 	}
 
 	const syncMotion = () => {
 		cancelAnimationFrame(frame)
 		previousFrame = undefined
-		if (reducedMotion.matches) air.clearRect(0, 0, width, height)
-		else if (!document.hidden) frame = requestAnimationFrame(animate)
+		if (reducedMotion.matches) {
+			clearFalling()
+			flakes.length = 0
+			finishLanding()
+			return
+		}
+		if (spawning) refill()
+		if (flakes.length && !document.hidden) frame = requestAnimationFrame(animate)
 	}
 
 	const observer = new ResizeObserver(resize)
@@ -145,18 +176,26 @@ export const startSnowfall = (landscape: HTMLElement, earth: HTMLElement) => {
 	syncMotion()
 
 	return {
-		stopFalling() {
-			falling = false
+		pauseSpawning() {
+			spawning = false
+		},
+		resumeSpawning() {
+			spawning = true
+			syncMotion()
+		},
+		waitForLanding() {
+			if (!flakes.length) return Promise.resolve()
+			return new Promise<void>(resolve => { resolveLanding = resolve })
+		},
+		remove() {
+			observer.disconnect()
 			cancelAnimationFrame(frame)
 			reducedMotion.removeEventListener('change', syncMotion)
 			document.removeEventListener('visibilitychange', syncMotion)
-			fallingCanvas.remove()
-			fallingCanvas.width = fallingCanvas.height = 0
-		},
-		removeSettled() {
-			observer.disconnect()
-			settledCanvas.remove()
-			settledCanvas.width = settledCanvas.height = 0
+			for (const canvas of [backgroundCanvas, foregroundCanvas, settledCanvas]) {
+				canvas.remove()
+				canvas.width = canvas.height = 0
+			}
 		},
 	}
 }

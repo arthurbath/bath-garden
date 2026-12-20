@@ -105,7 +105,7 @@ $mobile-figure-height: $mobile-body-bottom + ($head-offset-bottom + $head-height
 }
 
 .site-intro {
-	z-index: 5;
+	z-index: 8;
 	position: absolute;
 	top: 24px;
 	left: 24px;
@@ -242,6 +242,10 @@ $mobile-figure-height: $mobile-body-bottom + ($head-offset-bottom + $head-height
 		width: 100%;
 		height: 100%;
 		pointer-events: none;
+	}
+
+	&__snowfall--foreground {
+		z-index: 6;
 	}
 }
 
@@ -455,7 +459,7 @@ $rubble-bit-coord-rows: ((5, 7)),
 .rubble {
 	--rubble-shadow-blur: 5px;
 	position: absolute;
-	z-index: 6;
+	z-index: 7;
 	display: grid;
 	grid-template-columns: repeat(10, 6.5px);
 	grid-template-rows: repeat(5, 9.1px);
