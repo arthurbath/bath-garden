@@ -10,6 +10,7 @@ import {
 } from 'lucide'
 
 import { animateLandscape } from './landscape'
+import { startSnowfall } from './snow'
 import { animateTesseract } from './tesseract'
 
 declare module 'draggabilly' {
@@ -81,6 +82,7 @@ window.addEventListener('load', () => {
 	const rubbleBits = rubble.querySelectorAll<HTMLElement>('.rubble__bit')
 	const tesseract = requireElement<HTMLCanvasElement>('.tesseract')
 	const stopLandscape = animateLandscape(landscape, stars, tv)
+	const snow = new Date().getMonth() === 11 ? startSnowfall(landscape, earth) : undefined
 
 	const headChange = (event: MouseEvent) => {
 		const artHeadRect = artHead.getBoundingClientRect()
@@ -152,6 +154,7 @@ window.addEventListener('load', () => {
 		// A cancellation ends Draggabilly's drag without a release event.
 		if (!event) return
 		draggableHead.disable()
+		snow?.stopFalling()
 
 		const tvBottom = parseFloat(window.getComputedStyle(tv).bottom)
 		const dropZone = tvBottom * 0.8
@@ -214,6 +217,7 @@ window.addEventListener('load', () => {
 		animateTesseract(tesseract)
 		await waitForAnimations(landscape, true)
 		stars.width = stars.height = 0
+		snow?.removeSettled()
 	})
 
 	root.classList.add('is-ready')

@@ -233,7 +233,9 @@ $mobile-figure-height: $mobile-body-bottom + ($head-offset-bottom + $head-height
 		}
 	}
 
-	&__stars {
+	&__stars,
+	&__snowfall,
+	&__settled-snow {
 		position: absolute;
 		inset: 0;
 		display: block;
