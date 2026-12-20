@@ -26,7 +26,6 @@ const stars = brightStars.map(([ra, dec, magnitude]) => ({
 }))
 
 export const createStarSky = (canvas: HTMLCanvasElement, intro: HTMLElement) => {
-	const moon = createMoon()
 	const narrowPortrait = window.matchMedia('(max-width: 767px) and (orientation: portrait)')
 	let width = 0
 	let height = 0
@@ -97,6 +96,7 @@ export const createStarSky = (canvas: HTMLCanvasElement, intro: HTMLElement) => 
 		}
 		moon.draw(context, hoursSinceNoon, darkness, width, height, moonSkyTop)
 	}
+	const moon = createMoon(draw)
 
 	const observer = new ResizeObserver(([{ contentRect }]) => {
 		width = contentRect.width
@@ -110,7 +110,8 @@ export const createStarSky = (canvas: HTMLCanvasElement, intro: HTMLElement) => 
 	return {
 		render(localHour: number, night: number) {
 			if (night && !darkness) {
-				const noon = getPrincetonNoon()
+				// An initial pre-dawn render belongs to the previous evening.
+				const noon = getPrincetonNoon(localHour < 12 ? -1 : 0)
 				noonDays = (noon - j2000) / (24 * millisecondsPerHour)
 				moon.startNight(noon)
 			}
@@ -120,6 +121,7 @@ export const createStarSky = (canvas: HTMLCanvasElement, intro: HTMLElement) => 
 		},
 		stop() {
 			observer.disconnect()
+			moon.stop()
 		},
 	}
 }

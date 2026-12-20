@@ -71,6 +71,8 @@ const createLandscapeRenderer = (landscape: HTMLElement, canvas: HTMLCanvasEleme
 }
 
 export const animateLandscape = (landscape: HTMLElement, canvas: HTMLCanvasElement, tv: HTMLElement, intro: HTMLElement) => {
+	const localTime = new Date()
+	const initialHour = localTime.getHours() + localTime.getMinutes() / 60 + localTime.getSeconds() / 3600
 	const renderer = createLandscapeRenderer(landscape, canvas, tv, intro)
 	const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 	let elapsed = 0
@@ -81,7 +83,7 @@ export const animateLandscape = (landscape: HTMLElement, canvas: HTMLCanvasEleme
 		if (previousFrame !== undefined) {
 			// Advance by at most one 30 Hz frame so stalls never skip lighting states.
 			elapsed = (elapsed + Math.min(timestamp - previousFrame, maxFrameInterval)) % cycleDuration
-			renderer.render((daybreak + elapsed * 24 / cycleDuration) % 24)
+			renderer.render((initialHour + elapsed * 24 / cycleDuration) % 24)
 		}
 		previousFrame = timestamp
 		frame = requestAnimationFrame(animate)
@@ -93,7 +95,7 @@ export const animateLandscape = (landscape: HTMLElement, canvas: HTMLCanvasEleme
 		if (!reducedMotion.matches && !document.hidden) frame = requestAnimationFrame(animate)
 	}
 
-	renderer.render(daybreak)
+	renderer.render(initialHour)
 	reducedMotion.addEventListener('change', syncMotion)
 	document.addEventListener('visibilitychange', syncMotion)
 	syncMotion()

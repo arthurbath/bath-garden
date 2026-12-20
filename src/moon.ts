@@ -19,8 +19,9 @@ const makeShadow = (image: HTMLImageElement) => {
 	return canvas
 }
 
-export const createMoon = () => {
+export const createMoon = (redraw: () => void) => {
 	const image = new Image()
+	image.onload = redraw
 	image.src = moonImage
 	let shadow: HTMLCanvasElement | undefined
 	let illumination = { fraction: 0, angle: 0 }
@@ -28,6 +29,9 @@ export const createMoon = () => {
 	let track: MoonPosition[] = []
 
 	return {
+		stop() {
+			image.onload = null
+		},
 		startNight(localNoon: number) {
 			illumination = getMoonIllumination(new Date(Date.now()))
 			if (noon === localNoon) return
