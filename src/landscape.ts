@@ -6,7 +6,7 @@ const civilDawn = 5.15
 const daybreak = 5.7
 const evening = 19
 const sunset = 20.45
-const cycleDuration = 60_000
+const cycleDuration = 90_000
 const maxFrameInterval = 1000 / 30
 
 // Princeton's mid-July sunset is around 8:27 PM, with full darkness just after 10:25 PM.
