@@ -69,11 +69,12 @@ const createLandscapeRenderer = (landscape: HTMLElement, canvas: HTMLCanvasEleme
 			const moonOpacity = hour < 12
 				? 1 - smoothstep((hour - civilDawn) / (daybreak - civilDawn))
 				: smoothstep((hour - evening) / (sunset - evening))
+			const moonProgress = ((hour + 24 - evening) % 24) / (24 - evening + daybreak)
 			const nightAngle = hour * Math.PI / 12
 			const glowPulse = Math.sin(nightAngle * 31) * 0.08 + Math.sin(nightAngle * 73) * 0.04
 			tv.style.setProperty('--tv-glow-strength', (darkness * (0.86 + glowPulse)).toFixed(3))
 			tv.style.setProperty('--tv-glow-spread', (1 + glowPulse * 0.4).toFixed(3))
-			starSky.render(hour, darkness, moonOpacity)
+			starSky.render(hour, darkness, { opacity: moonOpacity, progress: moonProgress })
 		},
 		stop: starSky.stop,
 	}

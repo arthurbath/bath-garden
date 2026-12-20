@@ -7,6 +7,8 @@ const samplesPerHour = 4
 const samplesPerDay = 24 * samplesPerHour
 const interpolate = (from: number, to: number, progress: number) => from + (to - from) * progress
 
+export type MoonLighting = { opacity: number, progress: number }
+
 const createTrack = (initialHour: number) => {
 	const initialTime = getPrincetonNoon(0) + (initialHour - 12) * millisecondsPerHour
 	const firstSample = initialTime - 24 * millisecondsPerHour
@@ -102,21 +104,25 @@ export const createMoon = (redraw: () => void) => {
 			if (altitude <= 0) return
 			return {
 				altitude,
-				azimuth: interpolate(from.azimuth, to.azimuth, progress),
 				parallacticAngle: interpolate(from.parallacticAngle, to.parallacticAngle, progress),
 			}
 		},
-		draw(context: CanvasRenderingContext2D, position: Pick<MoonPosition, 'altitude' | 'azimuth' | 'parallacticAngle'>,
-			darkness: number, opacity: number, width: number, height: number, skyTop: number) {
-			const { altitude, azimuth, parallacticAngle } = position
+		draw(context: CanvasRenderingContext2D, position: Pick<MoonPosition, 'altitude' | 'parallacticAngle'>,
+			darkness: number, lighting: MoonLighting, width: number, height: number, skyTop: number) {
+			const { altitude, parallacticAngle } = position
 
 			const radius = Math.max(17, Math.min(width * 0.022, 32))
-			// Use a wide view of the southern sky so the paper Moon can reach both horizons.
-			const x = radius + (width - 2 * radius) * (azimuth - 45) / 270
-			const y = height + radius - (0.9 * (height - skyTop) + radius) * Math.sin(altitude * radians)
+			const diameter = radius * 2
+			// Show a short, descending stretch of an ellipse wider than the scene.
+			const angle = interpolate(42, 20, lighting.progress) * radians
+			const span = width - diameter
+			const skyHeight = Math.max(0, height - skyTop - diameter)
+			const x = radius + span * (1.8 * Math.cos(angle) - 0.75)
+			const y = height - radius - 1.1 * skyHeight * Math.sin(angle)
+			// Ease into and out of view near moonrise and moonset.
+			const opacity = lighting.opacity * Math.min(1, altitude / 6)
 
 			const tilt = (-90 - illumination.angle + parallacticAngle) * radians
-			const diameter = radius * 2
 			context.save()
 			context.translate(x, y)
 			if (darkness) {
